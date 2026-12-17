@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="画角計算機">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#121417">
+  <title>放送・シネマ画角計算機</title>
+  <style>
+    :root {
+      --bg: #121417;
+      --card: #1b1f26;
+      --panel: #0d1117;
+      --border: #2c333f;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.18);
+      --orange: #f97316;
+      --orange-soft: rgba(249, 115, 22, 0.18);
+      --green: #22c55e;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 13px;
+      line-height: 1.35;
+      touch-action: manipulation;
+    }
+
+    .app-shell {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      max-width: 900px;
+      margin: 0 auto;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--bg);
+    }
+
+    /* 1. 上部ヘッダー（ビュー切替 + モード + 比較トグル） */
+    .top-header {
+      flex: 0 0 auto;
+      padding: 6px 10px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      background: #151920;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .seg-group {
+      display: flex;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-group.full {
+      flex: 1;
+    }
+
+    .seg-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .compare-toggle {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .compare-toggle .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4b5563;
+    }
+
+    .compare-toggle.active {
+      background: var(--orange-soft);
+      border-color: var(--orange);
+      color: #fed7aa;
+    }
+
+    .compare-toggle.active .dot {
+      background: var(--orange);
+      box-shadow: 0 0 6px var(--orange);
+    }
+
+    /* 2. ビューポートエリア（3Dビュー & ファインダー） */
+    .viewport-area {
+      flex: 1 1 0;
+      min-height: 150px;
+      padding: 6px 10px 4px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      overflow: hidden;
+    }
+
+    .viewport-area.mode-3d {
+      grid-template-columns: 1fr;
+    }
+    .viewport-area.mode-3d .vf-pane {
+      display: none;
+    }
+
+    .viewport-area.mode-vf {
+      grid-template-columns: 1fr;
+    }
+    .viewport-area.mode-vf .view3d-pane {
+      display: none;
+    }
+
+    .view-pane {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .pane-badge {
+      position: absolute;
+      top: 5px;
+      left: 6px;
+      z-index: 2;
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      background: rgba(13, 17, 23, 0.78);
+      border: 1px solid rgba(47, 53, 64, 0.9);
+      padding: 2px 6px;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    .pane-sub {
+      position: absolute;
+      top: 5px;
+      right: 6px;
+      z-index: 2;
+      font-size: 0.64rem;
+      color: var(--muted);
+      background: rgba(13, 17, 23, 0.75);
+      padding: 2px 5px;
+      border-radius: 4px;
+      pointer-events: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pane-hint {
+      position: absolute;
+      bottom: 4px;
+      left: 6px;
+      z-index: 2;
+      font-size: 0.62rem;
+      color: rgba(139, 148, 158, 0.75);
+      pointer-events: none;
+    }
+
+    .svg-wrap {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .svg-wrap.interactive {
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .svg-wrap.interactive.dragging {
+      cursor: grabbing;
+    }
+
+    .svg-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* 3. 数値データストリップ（A単独 / A+B比較） */
+    .data-strip {
+      flex: 0 0 auto;
+      margin: 2px 10px 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .data-row {
+      display: grid;
+      grid-template-columns: auto 1fr 1fr 1.15fr;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .data-row.row-b {
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sensor-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 700;
+      font-size: 0.68rem;
+      min-width: 56px;
+      max-width: 78px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sensor-tag .dot-a {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex-shrink: 0;
+    }
+    .sensor-tag .dot-b {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--orange); flex-shrink: 0;
+    }
+
+    .metric {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .metric-k {
+      font-size: 0.6rem;
+      color: var(--muted);
+    }
+
+    .metric-v {
+      font-weight: 700;
+      color: #ffffff;
+      font-size: 0.72rem;
+    }
+
+    .metric-v.dof-v {
+      color: #86efac;
+    }
+
+    /* 4. 下部固定コントロール・ドック */
+    .control-dock {
+      flex: 0 0 auto;
+      max-height: 53dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      background: #151920;
+      border-top: 1px solid var(--border);
+      padding: 8px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    /* スライダーエリア（横ドラッグ時の画面ズレ完全防止） */
+    .slider-block {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      touch-action: none;
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      touch-action: none;
+    }
+
+    .slider-line {
+      display: grid;
+      grid-template-columns: 74px 1fr 48px;
+      align-items: center;
+      gap: 6px;
+      touch-action: none;
+    }
+
+    .slider-lbl {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .slider-val {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #ffffff;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 24px;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    input[type="range"].iris-slider {
+      accent-color: var(--green);
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      padding-bottom: 1px;
+      scrollbar-width: none;
+      touch-action: pan-x;
+    }
+    .chip-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex: 0 0 auto;
+      background: #252b35;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .chip.iris-chip.active {
+      background: #16a34a;
+      border-color: #22c55e;
+      color: #fff;
+    }
+
+    /* 設定パネル */
+    .inputs-block {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .field label {
+      font-size: 0.66rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .field select,
+    .field input[type="number"] {
+      width: 100%;
+      padding: 6px 7px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--text);
+      font-size: 0.82rem;
+      outline: none;
+      min-width: 0;
+    }
+
+    .field select:focus,
+    .field input[type="number"]:focus {
+      border-color: var(--accent);
+    }
+
+    .field.sensor-b select,
+    .field.sensor-b input {
+      border-color: rgba(249, 115, 22, 0.7);
+    }
+
+    .field.sensor-b label {
+      color: #fdba74;
+    }
+
+    .loc-note {
+      font-size: 0.68rem;
+      color: var(--muted);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 5px 7px;
+    }
+
+    .reset-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .reset-btn {
+      background: #252b35;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      border-radius: 6px;
+      padding: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .reset-btn:active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 1. ヘッダー：表示切替 ＋ モード ＋ 比較ON/OFF -->
+    <header class="top-header">
+      <div class="header-row">
+        <div class="seg-group full" id="viewTabs">
+          <button type="button" class="seg-btn active" data-view="both">3D+VF</button>
+          <button type="button" class="seg-btn" data-view="3d">3Dビュー</button>
+          <button type="button" class="seg-btn" data-view="vf">ファインダー</button>
+        </div>
+      </div>
+      <div class="header-row">
+        <div class="seg-group full" id="modeTabs">
+          <button type="button" class="seg-btn active" data-mode="standard">標準</button>
+          <button type="button" class="seg-btn" data-mode="room">空間</button>
+          <button type="button" class="seg-btn" data-mode="location">ロケ</button>
+        </div>
+        <button type="button" class="compare-toggle" id="compareBtn" aria-pressed="false">
+          <span class="dot"></span>
+          <span id="compareBtnText">比較 OFF</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. ビューポート：3Dビュー ＆ ファインダー -->
+    <section class="viewport-area" id="viewportArea">
+      <div class="view-pane view3d-pane">
+        <div class="pane-badge">3Dビュー</div>
+        <div class="pane-sub" id="view3dMeta">DoF: -</div>
+        <div class="svg-wrap interactive" id="frustumBox">
+          <svg id="frustumSvg" viewBox="0 0 420 300" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <div class="pane-hint">ドラッグで回転</div>
+      </div>
+
+      <div class="view-pane vf-pane">
+        <div class="pane-badge">ファインダー</div>
+        <div class="pane-sub" id="vfMeta">16:9</div>
+        <div class="svg-wrap">
+          <svg id="finderSvg" viewBox="0 0 420 300" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 数値ストリップ（比較ONで2段表示） -->
+    <section class="data-strip">
+      <div class="data-row">
+        <div class="sensor-tag"><span class="dot-a"></span><span id="tagA">Super35</span></div>
+        <div class="metric">
+          <span class="metric-k">画角 (H×V / 対角)</span>
+          <span class="metric-v" id="fovA">-</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">撮影範囲 (W×H)</span>
+          <span class="metric-v" id="rangeA">-</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">被写界深度 (DoF)</span>
+          <span class="metric-v dof-v" id="dofA">-</span>
+        </div>
+      </div>
+
+      <div class="data-row row-b hidden" id="dataRowB">
+        <div class="sensor-tag"><span class="dot-b"></span><span id="tagB">FullFrame</span></div>
+        <div class="metric">
+          <span class="metric-k">画角 (H×V / 対角)</span>
+          <span class="metric-v" id="fovB">-</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">撮影範囲 (W×H)</span>
+          <span class="metric-v" id="rangeB">-</span>
+        </div>
+        <div class="metric">
+          <span class="metric-k">被写界深度 (DoF)</span>
+          <span class="metric-v dof-v" id="dofB">-</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 下部固定コントロール・ドック -->
+    <section class="control-dock">
+      <!-- PAN / TILT / ZOOM / IRIS スライダー -->
+      <div class="slider-block" id="sliderBlock">
+        <div class="slider-item">
+          <div class="slider-line">
+            <span class="slider-lbl">PAN</span>
+            <input type="range" id="panAngle" min="-60" max="60" step="0.5" value="0">
+            <span class="slider-val" id="panVal">0.0°</span>
+          </div>
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-line">
+            <span class="slider-lbl">TILT</span>
+            <input type="range" id="tiltAngle" min="-45" max="45" step="0.5" value="0">
+            <span class="slider-val" id="tiltVal">0.0°</span>
+          </div>
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-line">
+            <span class="slider-lbl">ZOOM</span>
+            <input type="range" id="zoomSlider" min="0" max="1000" step="1" value="273">
+            <span class="slider-val" id="zoomVal">35mm</span>
+          </div>
+          <div class="chip-row" id="focalChips">
+            <button type="button" class="chip" data-f="14">14</button>
+            <button type="button" class="chip" data-f="24">24</button>
+            <button type="button" class="chip active" data-f="35">35</button>
+            <button type="button" class="chip" data-f="50">50</button>
+            <button type="button" class="chip" data-f="85">85</button>
+            <button type="button" class="chip" data-f="135">135</button>
+            <button type="button" class="chip" data-f="200">200</button>
+            <button type="button" class="chip" data-f="400">400</button>
+          </div>
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-line">
+            <span class="slider-lbl">IRIS (F値)</span>
+            <input type="range" id="irisSlider" class="iris-slider" min="0" max="1000" step="1" value="250">
+            <span class="slider-val" id="irisVal">F2.8</span>
+          </div>
+          <div class="chip-row" id="irisChips">
+            <button type="button" class="chip iris-chip" data-n="1.4">1.4</button>
+            <button type="button" class="chip iris-chip" data-n="2.0">2.0</button>
+            <button type="button" class="chip iris-chip active" data-n="2.8">2.8</button>
+            <button type="button" class="chip iris-chip" data-n="4.0">4.0</button>
+            <button type="button" class="chip iris-chip" data-n="5.6">5.6</button>
+            <button type="button" class="chip iris-chip" data-n="8.0">8.0</button>
+            <button type="button" class="chip iris-chip" data-n="11">11</button>
+            <button type="button" class="chip iris-chip" data-n="16">16</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- センサー・焦点距離・モード別パラメータ -->
+      <div class="inputs-block">
+        <div class="grid-2" id="sensorGrid">
+          <div class="field">
+            <label for="sensorPresetA">センサーA（青）</label>
+            <select id="sensorPresetA"></select>
+          </div>
+          <div class="field sensor-b hidden" id="sensorBWrap">
+            <label for="sensorPresetB">比較センサーB（橙）</label>
+            <select id="sensorPresetB"></select>
+          </div>
+          <div class="field" id="focalInlineWrap">
+            <label for="focalInput">焦点距離 (mm)</label>
+            <input type="number" id="focalInput" step="0.5" min="8" max="600" value="35">
+          </div>
+        </div>
+
+        <!-- カスタムセンサー入力（Aがcustomの時だけ表示） -->
+        <div class="grid-2 hidden" id="customSensorA">
+          <div class="field">
+            <label for="sensorWA">センサーA 幅 (mm)</label>
+            <input type="number" id="sensorWA" step="0.01" min="1" value="24.89">
+          </div>
+          <div class="field">
+            <label for="sensorHA">センサーA 高さ (mm)</label>
+            <input type="number" id="sensorHA" step="0.01" min="1" value="14.00">
+          </div>
+        </div>
+
+        <!-- 比較ON時の焦点距離入力 -->
+        <div class="grid-2 hidden" id="compareFocalRow">
+          <div class="field">
+            <label for="focalInput2">焦点距離 (mm・A/B共通)</label>
+            <input type="number" id="focalInput2" step="0.5" min="8" max="600" value="35">
+          </div>
+          <div class="field">
+            <label for="irisInput">アイリス F値</label>
+            <input type="number" id="irisInput" step="0.1" min="1.0" max="32" value="2.8">
+          </div>
+        </div>
+
+        <!-- モード1：標準 -->
+        <div id="panelStandard" class="grid-2">
+          <div class="field">
+            <label for="distance">被写体距離 (m)</label>
+            <input type="number" id="distance" step="0.1" min="0.2" max="500" value="3.5">
+          </div>
+          <div class="field">
+            <label for="subjectHeight">被写体身長 (m)</label>
+            <input type="number" id="subjectHeight" step="0.05" min="0.2" max="5" value="1.70">
+          </div>
+        </div>
+
+        <!-- モード2：カスタム空間 -->
+        <div id="panelRoom" class="hidden" style="display:flex; flex-direction:column; gap:6px;">
+          <div class="chip-row">
+            <button type="button" class="chip" onclick="applyRoomPreset(6,8,2.7, 1.2,0,1.3, 5.5,0,0)">会議室 6×8×2.7m</button>
+            <button type="button" class="chip" onclick="applyRoomPreset(12,15,5.0, 2.0,0,1.5, 10.0,0,0)">中スタジオ 12×15×5m</button>
+            <button type="button" class="chip" onclick="applyRoomPreset(20,30,10.0, 4.0,0,2.5, 22.0,0,1.0)">ホール 20×30×10m</button>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label>空間 幅(m)</label><input type="number" id="roomW" step="0.5" min="2" value="12"></div>
+            <div class="field"><label>空間 奥行(m)</label><input type="number" id="roomD" step="0.5" min="2" value="15"></div>
+            <div class="field"><label>天井高(m)</label><input type="number" id="roomH" step="0.2" min="2" value="5.0"></div>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label>カメラ奥行X</label><input type="number" id="camX" step="0.5" value="2.0"></div>
+            <div class="field"><label>カメラ左右Y</label><input type="number" id="camY" step="0.5" value="0"></div>
+            <div class="field"><label>カメラ高Z</label><input type="number" id="camZ" step="0.1" min="0.2" value="1.5"></div>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label>被写体奥行X</label><input type="number" id="subX" step="0.5" value="10.0"></div>
+            <div class="field"><label>被写体左右Y</label><input type="number" id="subY" step="0.5" value="0"></div>
+            <div class="field"><label>被写体床Z</label><input type="number" id="subZ" step="0.1" min="0" value="0"></div>
+          </div>
+        </div>
+
+        <!-- モード3：ロケーション -->
+        <div id="panelLocation" class="hidden" style="display:flex; flex-direction:column; gap:6px;">
+          <div class="grid-2">
+            <div class="field">
+              <label for="locPreset">ロケーション</label>
+              <select id="locPreset">
+                <option value="shibuya">渋谷スクランブル交差点</option>
+                <option value="kokuritsu">国立競技場</option>
+                <option value="tokyodome">東京ドーム</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="locSpot">撮影ポジション</label>
+              <select id="locSpot"></select>
+            </div>
+          </div>
+          <div class="loc-note" id="locDesc"></div>
+        </div>
+
+        <!-- リセットボタン -->
+        <div class="reset-row">
+          <button type="button" class="reset-btn" id="resetPTBtn">PAN/TILT リセット</button>
+          <button type="button" class="reset-btn" id="resetViewBtn">3D視点リセット</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // センサープリセット一覧
+    const SENSORS = [
+      { id: '2_3', short: '2/3型', label: '2/3型 放送用 (16:9) 9.59×5.39', w: 9.59, h: 5.39 },
+      { id: '1inch', short: '1型', label: '1型 ハンディ (16:9) 13.20×7.43', w: 13.20, h: 7.43 },
+      { id: 'mft', short: 'MFT', label: 'Micro Four Thirds 17.30×9.73', w: 17.30, h: 9.73 },
+      { id: 's35', short: 'Super35', label: 'Super 35mm (16:9) 24.89×14.00', w: 24.89, h: 14.00 },
+      { id: 'a35', short: 'ALEXA35', label: 'ARRI ALEXA 35 (OG) 27.99×19.22', w: 27.99, h: 19.22 },
+      { id: 'ff169', short: 'FF 16:9', label: 'Full Frame 16:9 35.90×20.20', w: 35.90, h: 20.20 },
+      { id: 'ff32', short: 'FF 3:2', label: 'Full Frame 35mm 36.00×24.00', w: 36.00, h: 24.00 },
+      { id: 'lf', short: 'Mini LF', label: 'ALEXA Mini LF (OG) 36.70×25.54', w: 36.70, h: 25.54 },
+      { id: 'vv', short: '8K VV', label: 'RED V-RAPTOR VV 40.96×21.60', w: 40.96, h: 21.60 },
+      { id: 'custom', short: 'カスタム', label: 'カスタム（手動入力）', w: 24.89, h: 14.00 }
+    ];
+
+    // ロケーション定義
+    const LOCATIONS = {
+      shibuya: {
+        spots: [
+          { label: 'ハチ公前歩道 → 交差点中央', cam: [-22, -8, 1.6], subj: [0, 0, 0], desc: 'ハチ公前歩道（高1.6m）から交差点中央（約23m先）とQFRONT方面ビル群。' },
+          { label: '2Fデッキ俯瞰 → 交差点中央', cam: [-26, 12, 7.5], subj: [0, 0, 0], desc: '駅側2Fデッキ（高7.5m）から交差点中央（約29m先）を見下ろす俯瞰。' },
+          { label: '駅側歩道 → QFRONTビル群', cam: [-28, 0, 1.6], subj: [12, 0, 0], desc: '交差点全体とQFRONT（高36m・大型ビジョン）まで約40mの引き構図。' }
+        ]
+      },
+      kokuritsu: {
+        spots: [
+          { label: 'メイン中段 → センター', cam: [0, -68, 18], subj: [0, 0, 0], desc: 'ピッチ105×68m。メインスタンド中段（高18m）から中央（68m先）。' },
+          { label: '3層最上段 → センター', cam: [0, -92, 34], subj: [0, 0, 0], desc: '3層最上段（高34m）からピッチ中央（直線約98m先）を見下ろす俯瞰。' },
+          { label: 'ピッチサイド → ゴール前', cam: [25, -36, 1.5], subj: [42, 0, 0], desc: 'タッチライン外（高1.5m）からペナルティエリア（約40m先）。' }
+        ]
+      },
+      tokyodome: {
+        spots: [
+          { label: '2F最上段裏 → マウンド', cam: [-34, 0, 28], subj: [18.4, 0, 0.3], desc: '2F最上段（高28m）から投手マウンド（直線約59m先）を見下ろす。' },
+          { label: '2F最上段裏 → 外野センター', cam: [-34, 0, 28], subj: [90, 0, 0], desc: '2F最上段（高28m）から外野センター（直線約127m先）まで俯瞰。' },
+          { label: '1F内野 → ホームベース', cam: [12, -32, 8.5], subj: [0, 0, 0], desc: '1塁側1Fスタンド（高8.5m）からホームベース（約35m先）。' }
+        ]
+      }
+    };
+
+    // DOM取得
+    const viewportArea = document.getElementById('viewportArea');
+    const viewTabs = document.querySelectorAll('#viewTabs .seg-btn');
+    const modeTabs = document.querySelectorAll('#modeTabs .seg-btn');
+    const compareBtn = document.getElementById('compareBtn');
+    const compareBtnText = document.getElementById('compareBtnText');
+
+    const frustumBox = document.getElementById('frustumBox');
+    const frustumSvg = document.getElementById('frustumSvg');
+    const finderSvg = document.getElementById('finderSvg');
+    const view3dMeta = document.getElementById('view3dMeta');
+    const vfMeta = document.getElementById('vfMeta');
+
+    const tagA = document.getElementById('tagA');
+    const fovA = document.getElementById('fovA');
+    const rangeA = document.getElementById('rangeA');
+    const dofA = document.getElementById('dofA');
+    const dataRowB = document.getElementById('dataRowB');
+    const tagB = document.getElementById('tagB');
+    const fovB = document.getElementById('fovB');
+    const rangeB = document.getElementById('rangeB');
+    const dofB = document.getElementById('dofB');
+
+    const panEl = document.getElementById('panAngle');
+    const tiltEl = document.getElementById('tiltAngle');
+    const zoomSlider = document.getElementById('zoomSlider');
+    const irisSlider = document.getElementById('irisSlider');
+    const panValEl = document.getElementById('panVal');
+    const tiltValEl = document.getElementById('tiltVal');
+    const zoomValEl = document.getElementById('zoomVal');
+    const irisValEl = document.getElementById('irisVal');
+
+    const sensorPresetA = document.getElementById('sensorPresetA');
+    const sensorPresetB = document.getElementById('sensorPresetB');
+    const sensorBWrap = document.getElementById('sensorBWrap');
+    const focalInlineWrap = document.getElementById('focalInlineWrap');
+    const compareFocalRow = document.getElementById('compareFocalRow');
+    const customSensorA = document.getElementById('customSensorA');
+    const sensorWA = document.getElementById('sensorWA');
+    const sensorHA = document.getElementById('sensorHA');
+    const focalInput = document.getElementById('focalInput');
+    const focalInput2 = document.getElementById('focalInput2');
+    const irisInput = document.getElementById('irisInput');
+
+    const panelStandard = document.getElementById('panelStandard');
+    const panelRoom = document.getElementById('panelRoom');
+    const panelLocation = document.getElementById('panelLocation');
+    const distEl = document.getElementById('distance');
+    const subHEl = document.getElementById('subjectHeight');
+    const roomWEl = document.getElementById('roomW');
+    const roomDEl = document.getElementById('roomD');
+    const roomHEl = document.getElementById('roomH');
+    const camXEl = document.getElementById('camX');
+    const camYEl = document.getElementById('camY');
+    const camZEl = document.getElementById('camZ');
+    const subXEl = document.getElementById('subX');
+    const subYEl = document.getElementById('subY');
+    const subZEl = document.getElementById('subZ');
+    const locPresetEl = document.getElementById('locPreset');
+    const locSpotEl = document.getElementById('locSpot');
+    const locDescEl = document.getElementById('locDesc');
+
+    const focalChips = document.querySelectorAll('#focalChips .chip');
+    const irisChips = document.querySelectorAll('#irisChips .chip');
+    const resetPTBtn = document.getElementById('resetPTBtn');
+    const resetViewBtn = document.getElementById('resetViewBtn');
+
+    // アプリ状態
+    let currentView = 'both';
+    let currentMode = 'standard';
+    let compareOn = false;
+    let focalLength = 35;
+    let fNumber = 2.8;
+
+    const DEFAULT_YAW = 32;
+    const DEFAULT_PITCH = 22;
+    let viewYawDeg = DEFAULT_YAW;
+    let viewPitchDeg = DEFAULT_PITCH;
+    let latestScene = null;
+
+    // 対数変換ヘルパー（ZOOM: 14〜400mm / IRIS: F1.4〜F22）
+    const F_MIN = 14, F_MAX = 400;
+    const N_MIN = 1.4, N_MAX = 22;
+
+    function sliderToFocal(v) {
+      const t = v / 1000;
+      const val = F_MIN * Math.pow(F_MAX / F_MIN, t);
+      return val < 30 ? Math.round(val * 2) / 2 : Math.round(val);
+    }
+    function focalToSlider(f) {
+      const clamped = Math.max(F_MIN, Math.min(F_MAX, f));
+      return Math.round(1000 * Math.log(clamped / F_MIN) / Math.log(F_MAX / F_MIN));
+    }
+
+    function sliderToIris(v) {
+      const t = v / 1000;
+      const val = N_MIN * Math.pow(N_MAX / N_MIN, t);
+      return Math.round(val * 10) / 10;
+    }
+    function irisToSlider(n) {
+      const clamped = Math.max(N_MIN, Math.min(N_MAX, n));
+      return Math.round(1000 * Math.log(clamped / N_MIN) / Math.log(N_MAX / N_MIN));
+    }
+
+    // センサー選択肢を初期化
+    function initSensors() {
+      SENSORS.forEach(s => {
+        const optA = document.createElement('option');
+        optA.value = s.id;
+        optA.textContent = s.label;
+        if (s.id === 's35') optA.selected = true;
+        sensorPresetA.appendChild(optA);
+
+        if (s.id !== 'custom') {
+          const optB = document.createElement('option');
+          optB.value = s.id;
+          optB.textContent = s.label;
+          if (s.id === 'ff169') optB.selected = true;
+          sensorPresetB.appendChild(optB);
+        }
+      });
+    }
+
+    function getSensorSpec(which) {
+      const sel = which === 'A' ? sensorPresetA : sensorPresetB;
+      const found = SENSORS.find(s => s.id === sel.value) || SENSORS[3];
+      if (which === 'A' && found.id === 'custom') {
+        return {
+          short: 'カスタム',
+          w: Math.max(1, parseFloat(sensorWA.value) || 24.89),
+          h: Math.max(1, parseFloat(sensorHA.value) || 14.00)
+        };
+      }
+      return { short: found.short, w: found.w, h: found.h };
+    }
+
+    function populateLocationSpots() {
+      const loc = LOCATIONS[locPresetEl.value];
+      locSpotEl.innerHTML = '';
+      loc.spots.forEach((sp, i) => {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = sp.label;
+        locSpotEl.appendChild(opt);
+      });
+      updateLocDesc();
+    }
+
+    function updateLocDesc() {
+      const sp = LOCATIONS[locPresetEl.value].spots[parseInt(locSpotEl.value, 10) || 0];
+      locDescEl.textContent = sp.desc;
+    }
+
+    // 焦点距離・アイリス同期
+    function setFocal(f, fromSlider = false) {
+      focalLength = Math.max(8, Math.min(600, f));
+      const disp = focalLength % 1 === 0 ? `${focalLength}mm` : `${focalLength.toFixed(1)}mm`;
+      zoomValEl.textContent = disp;
+      if (!fromSlider) zoomSlider.value = focalToSlider(focalLength);
+      focalInput.value = focalLength;
+      focalInput2.value = focalLength;
+      focalChips.forEach(c => c.classList.toggle('active', Math.abs(parseFloat(c.dataset.f) - focalLength) < 0.6));
+      calculate();
+    }
+
+    function setIris(n, fromSlider = false) {
+      fNumber = Math.max(1.0, Math.min(32, n));
+      irisValEl.textContent = `F${fNumber.toFixed(1)}`;
+      if (!fromSlider) irisSlider.value = irisToSlider(fNumber);
+      irisInput.value = fNumber.toFixed(1);
+      irisChips.forEach(c => c.classList.toggle('active', Math.abs(parseFloat(c.dataset.n) - fNumber) < 0.15));
+      calculate();
+    }
+
+    // イベント：ビュー切替
+    viewTabs.forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentView = btn.dataset.view;
+        viewTabs.forEach(b => b.classList.toggle('active', b === btn));
+        viewportArea.classList.remove('mode-3d', 'mode-vf');
+        if (currentView === '3d') viewportArea.classList.add('mode-3d');
+        if (currentView === 'vf') viewportArea.classList.add('mode-vf');
+      });
+    });
+
+    // イベント：モード切替
+    modeTabs.forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentMode = btn.dataset.mode;
+        modeTabs.forEach(b => b.classList.toggle('active', b === btn));
+        panelStandard.classList.toggle('hidden', currentMode !== 'standard');
+        panelRoom.classList.toggle('hidden', currentMode !== 'room');
+        panelLocation.classList.toggle('hidden', currentMode !== 'location');
+        calculate();
+      });
+    });
+
+    // イベント：比較ON/OFF
+    compareBtn.addEventListener('click', () => {
+      compareOn = !compareOn;
+      compareBtn.classList.toggle('active', compareOn);
+      compareBtn.setAttribute('aria-pressed', String(compareOn));
+      compareBtnText.textContent = compareOn ? '比較 ON' : '比較 OFF';
+      dataRowB.classList.toggle('hidden', !compareOn);
+      sensorBWrap.classList.toggle('hidden', !compareOn);
+      focalInlineWrap.classList.toggle('hidden', compareOn);
+      compareFocalRow.classList.toggle('hidden', !compareOn);
+      calculate();
+    });
+
+    // イベント：スライダー（ページスクロール完全抑制）
+    document.querySelectorAll('#sliderBlock input[type="range"]').forEach(sl => {
+      sl.addEventListener('touchmove', (e) => { e.stopPropagation(); }, { passive: true });
+    });
+
+    panEl.addEventListener('input', calculate);
+    tiltEl.addEventListener('input', calculate);
+    zoomSlider.addEventListener('input', () => setFocal(sliderToFocal(parseFloat(zoomSlider.value)), true));
+    irisSlider.addEventListener('input', () => setIris(sliderToIris(parseFloat(irisSlider.value)), true));
+
+    focalChips.forEach(c => c.addEventListener('click', () => setFocal(parseFloat(c.dataset.f))));
+    irisChips.forEach(c => c.addEventListener('click', () => setIris(parseFloat(c.dataset.n))));
+
+    focalInput.addEventListener('input', () => { const v = parseFloat(focalInput.value); if (v > 0) setFocal(v); });
+    focalInput2.addEventListener('input', () => { const v = parseFloat(focalInput2.value); if (v > 0) setFocal(v); });
+    irisInput.addEventListener('input', () => { const v = parseFloat(irisInput.value); if (v >= 1) setIris(v); });
+
+    sensorPresetA.addEventListener('change', () => {
+      const isCustom = sensorPresetA.value === 'custom';
+      customSensorA.classList.toggle('hidden', !isCustom);
+      calculate();
+    });
+    sensorPresetB.addEventListener('change', calculate);
+    [sensorWA, sensorHA, distEl, subHEl, roomWEl, roomDEl, roomHEl, camXEl, camYEl, camZEl, subXEl, subYEl, subZEl].forEach(el => {
+      el.addEventListener('input', calculate);
+    });
+
+    locPresetEl.addEventListener('change', () => { populateLocationSpots(); calculate(); });
+    locSpotEl.addEventListener('change', () => { updateLocDesc(); calculate(); });
+
+    window.applyRoomPreset = function(w, d, h, cx, cy, cz, sx, sy, sz) {
+      roomWEl.value = w; roomDEl.value = d; roomHEl.value = h;
+      camXEl.value = cx; camYEl.value = cy; camZEl.value = cz;
+      subXEl.value = sx; subYEl.value = sy; subZEl.value = sz;
+      calculate();
+    };
+
+    resetPTBtn.addEventListener('click', () => { panEl.value = 0; tiltEl.value = 0; calculate(); });
+    resetViewBtn.addEventListener('click', () => {
+      viewYawDeg = DEFAULT_YAW; viewPitchDeg = DEFAULT_PITCH;
+      if (latestScene) draw3DView(latestScene);
+    });
+
+    // 3Dビュー ドラッグ回転
+    let isDragging = false, lastX = 0, lastY = 0;
+    frustumBox.addEventListener('pointerdown', (e) => {
+      isDragging = true; lastX = e.clientX; lastY = e.clientY;
+      frustumBox.classList.add('dragging');
+      frustumBox.setPointerCapture(e.pointerId);
+    });
+    frustumBox.addEventListener('pointermove', (e) => {
+      if (!isDragging || !latestScene) return;
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      viewYawDeg = (viewYawDeg - dx * 0.55) % 360;
+      viewPitchDeg = Math.max(4, Math.min(85, viewPitchDeg + dy * 0.45));
+      draw3DView(latestScene);
+    });
+    function endDrag(e) {
+      if (!isDragging) return;
+      isDragging = false;
+      frustumBox.classList.remove('dragging');
+      if (e.pointerId !== undefined && frustumBox.hasPointerCapture(e.pointerId)) {
+        frustumBox.releasePointerCapture(e.pointerId);
+      }
+    }
+    frustumBox.addEventListener('pointerup', endDrag);
+    frustumBox.addEventListener('pointercancel', endDrag);
+
+    // カメラ基底ベクトル
+    function getCameraBasis(panDeg, tiltDeg) {
+      const psi = panDeg * Math.PI / 180;
+      const th  = tiltDeg * Math.PI / 180;
+      return {
+        f: [Math.cos(th) * Math.cos(psi), Math.cos(th) * Math.sin(psi), Math.sin(th)],
+        r: [-Math.sin(psi), Math.cos(psi), 0],
+        u: [-Math.sin(th) * Math.cos(psi), -Math.sin(th) * Math.sin(psi), Math.cos(th)]
+      };
+    }
+
+    // 光学＆被写界深度（DoF）計算
+    function calcOptics(sensor, fMm, distM, N) {
+      const radToDeg = 180 / Math.PI;
+      const diag = Math.hypot(sensor.w, sensor.h);
+      const fovH = 2 * Math.atan(sensor.w / (2 * fMm)) * radToDeg;
+      const fovV = 2 * Math.atan(sensor.h / (2 * fMm)) * radToDeg;
+      const fovD = 2 * Math.atan(diag / (2 * fMm)) * radToDeg;
+      const rangeW = distM * (sensor.w / fMm);
+      const rangeH = distM * (sensor.h / fMm);
+
+      // 許容錯乱円 CoC = 対角線 / 1500 (mm)
+      const coc = diag / 1500;
+      const sMm = distM * 1000;
+      const hyperMm = (fMm * fMm) / (N * coc) + fMm;
+      const nearMm = (hyperMm * sMm) / (hyperMm + (sMm - fMm));
+      const farMm = (sMm < hyperMm) ? (hyperMm * sMm) / (hyperMm - (sMm - fMm)) : Infinity;
+
+      const nearM = Math.max(0.05, nearMm / 1000);
+      const farM = isFinite(farMm) ? (farMm / 1000) : Infinity;
+      const totalM = isFinite(farM) ? (farM - nearM) : Infinity;
+
+      return { fovH, fovV, fovD, rangeW, rangeH, nearM, farM, totalM, hyperM: hyperMm / 1000, aspect: sensor.w / sensor.h };
+    }
+
+    function fmtDist(v) {
+      if (!isFinite(v)) return '∞';
+      return v >= 100 ? `${v.toFixed(0)}m` : (v >= 10 ? `${v.toFixed(1)}m` : `${v.toFixed(2)}m`);
+    }
+
+    // 3Dボックス生成ヘルパー
+    function addBox(lines, polys, x1, x2, y1, y2, z1, z2, stroke, fill) {
+      const p000=[x1,y1,z1], p100=[x2,y1,z1], p110=[x2,y2,z1], p010=[x1,y2,z1];
+      const p001=[x1,y1,z2], p101=[x2,y1,z2], p111=[x2,y2,z2], p011=[x1,y2,z2];
+      if (fill) {
+        polys.push({ pts:[p001,p101,p111,p011], fill });
+        polys.push({ pts:[p000,p100,p101,p001], fill });
+        polys.push({ pts:[p100,p110,p111,p101], fill });
+        polys.push({ pts:[p110,p010,p011,p111], fill });
+        polys.push({ pts:[p010,p000,p001,p011], fill });
+      }
+      [[p000,p100],[p100,p110],[p110,p010],[p010,p000],
+       [p001,p101],[p101,p111],[p111,p011],[p011,p001],
+       [p000,p001],[p100,p101],[p110,p111],[p010,p011]].forEach(e => {
+        lines.push({ p1:e[0], p2:e[1], color:stroke, width:1 });
+      });
+    }
+
+    // シーン構築
+    function buildScene(sensorA, sensorB) {
+      const subH = parseFloat(subHEl.value) || 1.7;
+      const panOff = parseFloat(panEl.value) || 0;
+      const tiltOff = parseFloat(tiltEl.value) || 0;
+      const lines = [], polys = [], bounds = [];
+      let camPos, subjPos, targetZ;
+
+      if (currentMode === 'standard') {
+        const dist0 = Math.max(0.2, parseFloat(distEl.value) || 3.5);
+        const rH0 = dist0 * (sensorA.h / focalLength);
+        const camH = (subH <= rH0 * 0.82) ? (subH * 0.5) : (subH - rH0 * 0.40);
+        camPos = [0, 0, camH];
+        subjPos = [dist0, 0, 0];
+        targetZ = camH;
+
+        const rW0 = dist0 * (sensorA.w / focalLength);
+        const gridMaxX = dist0 * 1.4;
+        const gridHalfY = Math.max(rW0 * 0.7, dist0 * 0.45, 1.0);
+        const steps = [0.5, 1, 2, 5, 10, 20, 50];
+        const step = steps.find(s => (gridMaxX / s) <= 9) || 50;
+        for (let gx = 0; gx <= gridMaxX + 0.01; gx += step) {
+          lines.push({ p1: [gx, -gridHalfY, 0], p2: [gx, gridHalfY, 0], color: '#1d2430', width: 1 });
+        }
+        const maxY = Math.ceil(gridHalfY / step) * step;
+        for (let gy = -maxY; gy <= maxY + 0.01; gy += step) {
+          lines.push({ p1: [0, gy, 0], p2: [gridMaxX, gy, 0], color: '#1d2430', width: 1 });
+        }
+      } else if (currentMode === 'room') {
+        const rw = Math.max(2, parseFloat(roomWEl.value) || 12);
+        const rd = Math.max(2, parseFloat(roomDEl.value) || 15);
+        const rh = Math.max(2, parseFloat(roomHEl.value) || 5);
+        const hw = rw / 2;
+        camPos = [parseFloat(camXEl.value) || 0, parseFloat(camYEl.value) || 0, Math.max(0.2, parseFloat(camZEl.value) || 1.5)];
+        subjPos = [parseFloat(subXEl.value) || 8, parseFloat(subYEl.value) || 0, Math.max(0, parseFloat(subZEl.value) || 0)];
+        targetZ = subjPos[2] + subH * 0.55;
+
+        const floorPts = [[0,-hw,0],[rd,-hw,0],[rd,hw,0],[0,hw,0]];
+        const ceilPts  = [[0,-hw,rh],[rd,-hw,rh],[rd,hw,rh],[0,hw,rh]];
+        polys.push({ pts: floorPts, fill: 'rgba(30,41,59,0.22)' });
+        polys.push({ pts: ceilPts,  fill: 'rgba(148,163,184,0.05)' });
+        for (let i = 0; i < 4; i++) {
+          const j = (i + 1) % 4;
+          lines.push({ p1: floorPts[i], p2: floorPts[j], color: '#475569', width: 1.3 });
+          lines.push({ p1: ceilPts[i],  p2: ceilPts[j],  color: '#64748b', width: 1.0, dash: '4 3' });
+          lines.push({ p1: floorPts[i], p2: ceilPts[i],  color: '#475569', width: 1.1 });
+        }
+        const step = rw > 20 || rd > 20 ? 5 : 2;
+        for (let gx = step; gx < rd; gx += step) {
+          lines.push({ p1: [gx,-hw,0], p2: [gx,hw,0], color: '#1f2937', width: 0.9 });
+          lines.push({ p1: [gx,-hw,rh], p2: [gx,hw,rh], color: '#334155', width: 0.8, dash: '2 4' });
+        }
+        bounds.push(...floorPts, ...ceilPts);
+      } else {
+        const locKey = locPresetEl.value;
+        const sp = LOCATIONS[locKey].spots[parseInt(locSpotEl.value, 10) || 0];
+        camPos = [...sp.cam];
+        subjPos = [...sp.subj];
+        targetZ = subjPos[2] + subH * 0.55;
+
+        if (locKey === 'shibuya') {
+          polys.push({ pts: [[-35,-16,0],[35,-16,0],[35,16,0],[-35,16,0]], fill: 'rgba(30,36,46,0.55)' });
+          polys.push({ pts: [[-16,-35,0],[16,-35,0],[16,35,0],[-16,35,0]], fill: 'rgba(30,36,46,0.55)' });
+          for (let i = -10; i <= 10; i += 2.5) {
+            lines.push({ p1: [-14,i,0.02], p2: [-8,i,0.02], color: '#64748b', width: 1.3 });
+            lines.push({ p1: [8,i,0.02], p2: [14,i,0.02], color: '#64748b', width: 1.3 });
+            lines.push({ p1: [i,-14,0.02], p2: [i,-8,0.02], color: '#64748b', width: 1.3 });
+            lines.push({ p1: [i,8,0.02], p2: [i,14,0.02], color: '#64748b', width: 1.3 });
+          }
+          addBox(lines, polys, 18, 36, -12, 12, 0, 36, '#475569', 'rgba(51,65,85,0.22)');
+          lines.push({ p1:[17.9,-8,12], p2:[17.9,8,12], color:'#38bdf8', width:1.4 });
+          lines.push({ p1:[17.9,8,12],  p2:[17.9,8,22], color:'#38bdf8', width:1.4 });
+          lines.push({ p1:[17.9,8,22],  p2:[17.9,-8,22], color:'#38bdf8', width:1.4 });
+          lines.push({ p1:[17.9,-8,22], p2:[17.9,-8,12], color:'#38bdf8', width:1.4 });
+          addBox(lines, polys, 18, 34, 18, 34, 0, 44, '#475569', 'rgba(51,65,85,0.16)');
+          addBox(lines, polys, 18, 34, -34, -18, 0, 42, '#475569', 'rgba(51,65,85,0.16)');
+          bounds.push([-30,-30,0],[34,34,0],[28,0,36]);
+        } else if (locKey === 'kokuritsu') {
+          const px = 52.5, py = 34;
+          polys.push({ pts: [[-px,-py,0],[px,-py,0],[px,py,0],[-px,py,0]], fill: 'rgba(22,101,52,0.28)' });
+          const pr = [[-px,-py,0],[px,-py,0],[px,py,0],[-px,py,0]];
+          for (let i=0;i<4;i++) lines.push({ p1:pr[i], p2:pr[(i+1)%4], color:'#4ade80', width:1.2 });
+          lines.push({ p1:[0,-py,0], p2:[0,py,0], color:'#4ade80', width:1 });
+          const tiers = [{rx:82,ry:50,z:0,c:'#334155'},{rx:96,ry:66,z:16,c:'#475569'},{rx:116,ry:92,z:36,c:'#64748b'}];
+          tiers.forEach(tr => {
+            for (let i=0;i<24;i++) {
+              const a1=(i/24)*Math.PI*2, a2=((i+1)/24)*Math.PI*2;
+              lines.push({ p1:[Math.cos(a1)*tr.rx,Math.sin(a1)*tr.ry,tr.z], p2:[Math.cos(a2)*tr.rx,Math.sin(a2)*tr.ry,tr.z], color:tr.c, width:1 });
+            }
+          });
+          bounds.push([-100,-92,0],[100,92,0],[0,0,36]);
+        } else {
+          const wa = Math.PI/4;
+          const fence = [];
+          for (let i=0;i<=18;i++) {
+            const ang = -wa + (i/18)*wa*2;
+            const r = 100 + 22*Math.cos(ang*2);
+            fence.push([r*Math.cos(ang), r*Math.sin(ang), 0]);
+          }
+          polys.push({ pts: [[0,0,0], ...fence], fill: 'rgba(22,101,52,0.26)' });
+          lines.push({ p1:[0,0,0], p2:fence[0], color:'#cbd5e1', width:1.2 });
+          lines.push({ p1:[0,0,0], p2:fence[fence.length-1], color:'#cbd5e1', width:1.2 });
+          for (let i=0;i<fence.length-1;i++) {
+            lines.push({ p1:fence[i], p2:fence[i+1], color:'#4ade80', width:1.3 });
+          }
+          const d = 27.4 * Math.SQRT1_2;
+          const bp = [[0,0,0],[d,d,0],[d*2,0,0],[d,-d,0]];
+          for (let i=0;i<4;i++) lines.push({ p1:bp[i], p2:bp[(i+1)%4], color:'#eab308', width:1.1 });
+          [{r:84,z:12,c:'#334155'},{r:96,z:28,c:'#475569'},{r:78,z:54,c:'#64748b',dash:'4 4'}].forEach(rg => {
+            for (let i=0;i<24;i++) {
+              const a1=(i/24)*Math.PI*2, a2=((i+1)/24)*Math.PI*2;
+              lines.push({ p1:[52+Math.cos(a1)*rg.r,Math.sin(a1)*rg.r,rg.z], p2:[52+Math.cos(a2)*rg.r,Math.sin(a2)*rg.r,rg.z], color:rg.c, width:1, dash:rg.dash });
+            }
+          });
+          bounds.push([-40,-85,0],[145,85,0],[52,0,54]);
+        }
+      }
+
+      const dx = subjPos[0] - camPos[0], dy = subjPos[1] - camPos[1], dz = targetZ - camPos[2];
+      const hDist = Math.hypot(dx, dy);
+      const dist = Math.max(0.2, Math.hypot(dx, dy, dz));
+      const basePan = Math.atan2(dy, dx) * 180 / Math.PI;
+      const baseTilt = Math.atan2(dz, Math.max(hDist, 0.001)) * 180 / Math.PI;
+
+      const optA = calcOptics(sensorA, focalLength, dist, fNumber);
+      const optB = compareOn ? calcOptics(sensorB, focalLength, dist, fNumber) : null;
+
+      return {
+        mode: currentMode,
+        compareOn,
+        sensorA, sensorB, optA, optB,
+        camPos, subjPos, subH, dist,
+        actualPan: basePan + panOff,
+        actualTilt: baseTilt + tiltOff,
+        focal: focalLength, fNumber,
+        lines, polys, bounds
+      };
+    }
+
+    function calculate() {
+      const pan = parseFloat(panEl.value) || 0;
+      const tilt = parseFloat(tiltEl.value) || 0;
+      panValEl.textContent = `${pan > 0 ? '+' : ''}${pan.toFixed(1)}°`;
+      tiltValEl.textContent = `${tilt > 0 ? '+' : ''}${tilt.toFixed(1)}°`;
+
+      const sensorA = getSensorSpec('A');
+      const sensorB = getSensorSpec('B');
+      const scene = buildScene(sensorA, sensorB);
+      latestScene = scene;
+
+      // 数値ストリップ更新
+      const oA = scene.optA;
+      tagA.textContent = sensorA.short;
+      fovA.textContent = `${oA.fovH.toFixed(1)}°×${oA.fovV.toFixed(1)}° (D:${oA.fovD.toFixed(0)}°)`;
+      rangeA.textContent = `${oA.rangeW.toFixed(2)}×${oA.rangeH.toFixed(2)}m`;
+      dofA.textContent = `${fmtDist(oA.nearM)}〜${fmtDist(oA.farM)}`;
+      view3dMeta.textContent = `DoF: ${fmtDist(oA.nearM)}-${fmtDist(oA.farM)}`;
+      vfMeta.textContent = compareOn
+        ? `A:${sensorA.short} / B:${sensorB.short}`
+        : `${oA.aspect.toFixed(2)}:1 | ${scene.focal}mm`;
+
+      if (compareOn && scene.optB) {
+        const oB = scene.optB;
+        tagB.textContent = sensorB.short;
+        fovB.textContent = `${oB.fovH.toFixed(1)}°×${oB.fovV.toFixed(1)}° (D:${oB.fovD.toFixed(0)}°)`;
+        rangeB.textContent = `${oB.rangeW.toFixed(2)}×${oB.rangeH.toFixed(2)}m`;
+        dofB.textContent = `${fmtDist(oB.nearM)}〜${fmtDist(oB.farM)}`;
+      }
+
+      draw3DView(scene);
+      drawFinderView(scene);
+    }
+
+    // フラスタムの指定距離 d における4隅のワールド座標を返す
+    function frustumSlice(camW, f, r, u, d, sensor, focal) {
+      const hw = d * (sensor.w / (2 * focal));
+      const hh = d * (sensor.h / (2 * focal));
+      const cx = camW[0] + d * f[0], cy = camW[1] + d * f[1], cz = camW[2] + d * f[2];
+      const pt = (sx, sy) => [
+        cx + sx * hw * r[0] + sy * hh * u[0],
+        cy + sx * hw * r[1] + sy * hh * u[1],
+        cz + sx * hw * r[2] + sy * hh * u[2]
+      ];
+      return [pt(-1, 1), pt(1, 1), pt(1, -1), pt(-1, -1)]; // TL, TR, BR, BL
+    }
+
+    // 1. 3Dビュー描画（被写界深度ゾーン + 2センサー比較）
+    function draw3DView(s) {
+      const W = 420, H = 300;
+      const yaw = viewYawDeg * Math.PI / 180;
+      const pitch = viewPitchDeg * Math.PI / 180;
+      const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+      const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+
+      const { f, r, u } = getCameraBasis(s.actualPan, s.actualTilt);
+      const camW = s.camPos;
+
+      const sliceA = frustumSlice(camW, f, r, u, s.dist, s.sensorA, s.focal);
+      const sliceB = s.compareOn ? frustumSlice(camW, f, r, u, s.dist, s.sensorB, s.focal) : null;
+
+      // 被写界深度ゾーン（手前 nearM 〜 奥 min(farM, dist*1.45)）
+      const dofFarVis = Math.min(s.optA.farM, s.dist * 1.45);
+      const dofNearVis = Math.min(s.optA.nearM, s.dist);
+      const dofNearSlice = frustumSlice(camW, f, r, u, dofNearVis, s.sensorA, s.focal);
+      const dofFarSlice  = frustumSlice(camW, f, r, u, dofFarVis,  s.sensorA, s.focal);
+
+      // 回転中心・固定スケール
+      const refPts = [camW, s.subjPos, [s.subjPos[0], s.subjPos[1], s.subjPos[2] + s.subH], ...s.bounds];
+      if (s.mode === 'standard') {
+        refPts.push(...sliceA, ...dofFarSlice, [0, 0, 0]);
+        if (sliceB) refPts.push(...sliceB);
+      }
+      let minX=Infinity, maxX=-Infinity, minY=Infinity, maxY=-Infinity, minZ=Infinity, maxZ=-Infinity;
+      refPts.forEach(p => {
+        if (p[0]<minX) minX=p[0]; if (p[0]>maxX) maxX=p[0];
+        if (p[1]<minY) minY=p[1]; if (p[1]>maxY) maxY=p[1];
+        if (p[2]<minZ) minZ=p[2]; if (p[2]>maxZ) maxZ=p[2];
+      });
+      const px0 = (minX + maxX) / 2, py0 = (minY + maxY) / 2, pz0 = (minZ + maxZ) / 2;
+      let maxR = 0.5;
+      refPts.forEach(p => {
+        const rad = Math.hypot(p[0]-px0, p[1]-py0, p[2]-pz0);
+        if (rad > maxR) maxR = rad;
+      });
+      const scale = Math.min((W - 50) / (maxR * 2.15), (H - 50) / (maxR * 1.9));
+
+      function P(x, y, z) {
+        const dx = x - px0, dy = y - py0, dz = z - pz0;
+        const rx = dx * cosY + dy * sinY;
+        const ry = dx * sinY - dy * cosY;
+        return {
+          x: W / 2 + rx * scale,
+          y: H / 2 + (-dz * cosP - ry * sinP) * scale,
+          depth: ry * cosP - dz * sinP
+        };
+      }
+      const pStr = pts => pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      const avgD = pts => pts.reduce((a, p) => a + p.depth, 0) / pts.length;
+
+      // 背景環境
+      let envSvg = '';
+      s.polys.forEach(pl => {
+        envSvg += `<polygon points="${pStr(pl.pts.map(pt => P(...pt)))}" fill="${pl.fill}" />`;
+      });
+      s.lines.forEach(ln => {
+        const a = P(...ln.p1), b = P(...ln.p2);
+        const da = ln.dash ? ` stroke-dasharray="${ln.dash}"` : '';
+        envSvg += `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${ln.color}" stroke-width="${ln.width || 1}"${da}/>`;
+      });
+
+      const pCam = P(...camW);
+      const pCamBase = P(camW[0], camW[1], 0);
+      const pA = sliceA.map(pt => P(...pt));
+      const pN = dofNearSlice.map(pt => P(...pt));
+      const pF = dofFarSlice.map(pt => P(...pt));
+
+      const queue = [];
+
+      // センサーA フラスタム（青）
+      [[pCam,pA[0],pA[1]],[pCam,pA[1],pA[2]],[pCam,pA[2],pA[3]],[pCam,pA[3],pA[0]]].forEach(fc => {
+        queue.push({ depth: avgD(fc), svg: `<polygon points="${pStr(fc)}" fill="rgba(59,130,246,0.10)" />` });
+      });
+
+      // 被写界深度（DoF）緑ボリューム（手前面・奥面・4側面）
+      const dofFaces = [
+        { pts: [pN[0],pN[1],pF[1],pF[0]], fill: 'rgba(34,197,94,0.16)' },
+        { pts: [pN[1],pN[2],pF[2],pF[1]], fill: 'rgba(34,197,94,0.19)' },
+        { pts: [pN[2],pN[3],pF[3],pF[2]], fill: 'rgba(34,197,94,0.13)' },
+        { pts: [pN[3],pN[0],pF[0],pF[3]], fill: 'rgba(34,197,94,0.15)' },
+        { pts: pN, fill: 'rgba(34,197,94,0.12)', stroke: '#22c55e' },
+        { pts: pF, fill: 'rgba(34,197,94,0.10)', stroke: '#22c55e' }
+      ];
+      dofFaces.forEach(df => {
+        const st = df.stroke ? ` stroke="${df.stroke}" stroke-width="1.2" stroke-dasharray="3 2"` : '';
+        queue.push({ depth: avgD(df.pts), svg: `<polygon points="${pStr(df.pts)}" fill="${df.fill}"${st} />` });
+      });
+
+      // 被写体（人物シルエット）
+      const [sx, sy, sz] = s.subjPos;
+      const sh = s.subH;
+      const pHead = P(sx, sy, sz + sh * 0.92);
+      const pNeck = P(sx, sy, sz + sh * 0.82);
+      const pShL  = P(sx, sy - sh * 0.13, sz + sh * 0.78);
+      const pShR  = P(sx, sy + sh * 0.13, sz + sh * 0.78);
+      const pHipL = P(sx, sy - sh * 0.08, sz + sh * 0.48);
+      const pHipR = P(sx, sy + sh * 0.08, sz + sh * 0.48);
+      const pFtL  = P(sx, sy - sh * 0.08, sz);
+      const pFtR  = P(sx, sy + sh * 0.08, sz);
+      const headR = Math.max(2.5, sh * 0.08 * scale);
+
+      queue.push({
+        depth: P(sx, sy, sz + sh * 0.5).depth,
+        svg: `
+          <g stroke-linecap="round">
+            <polygon points="${pStr([pShL,pShR,pHipR,pHipL])}" fill="#e2e8f0" />
+            <line x1="${pHipL.x}" y1="${pHipL.y}" x2="${pFtL.x}" y2="${pFtL.y}" stroke="#e2e8f0" stroke-width="${Math.max(1.5, headR*0.6)}" />
+            <line x1="${pHipR.x}" y1="${pHipR.y}" x2="${pFtR.x}" y2="${pFtR.y}" stroke="#e2e8f0" stroke-width="${Math.max(1.5, headR*0.6)}" />
+            <line x1="${pNeck.x}" y1="${pNeck.y}" x2="${pHead.x}" y2="${pHead.y}" stroke="#e2e8f0" stroke-width="${Math.max(1.2, headR*0.45)}" />
+            <circle cx="${pHead.x}" cy="${pHead.y}" r="${headR}" fill="#ffffff" />
+          </g>`
+      });
+
+      // カメラ本体
+      const bLen = Math.max(0.22, Math.min(maxR * 0.07, 2.2));
+      const pBack = P(camW[0]-bLen*f[0], camW[1]-bLen*f[1], camW[2]-bLen*f[2]);
+      const pTip  = P(camW[0]+bLen*0.6*f[0], camW[1]+bLen*0.6*f[1], camW[2]+bLen*0.6*f[2]);
+      queue.push({
+        depth: pCam.depth,
+        svg: `
+          <g stroke-linecap="round">
+            <line x1="${pCam.x}" y1="${pCam.y}" x2="${pCamBase.x}" y2="${pCamBase.y}" stroke="#64748b" stroke-width="1.1" stroke-dasharray="3 2" />
+            <line x1="${pBack.x}" y1="${pBack.y}" x2="${pCam.x}" y2="${pCam.y}" stroke="#e6edf3" stroke-width="8" />
+            <line x1="${pCam.x}" y1="${pCam.y}" x2="${pTip.x}" y2="${pTip.y}" stroke="#94a3b8" stroke-width="5.5" />
+            <circle cx="${pTip.x}" cy="${pTip.y}" r="2.2" fill="#3b82f6" />
+          </g>`
+      });
+
+      queue.sort((a, b) => b.depth - a.depth);
+
+      // 比較センサーB ワイヤーフレーム（オレンジ）
+      let compBSvg = '';
+      if (sliceB) {
+        const pB = sliceB.map(pt => P(...pt));
+        compBSvg = `
+          <g stroke="#f97316" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.9">
+            <line x1="${pCam.x}" y1="${pCam.y}" x2="${pB[0].x}" y2="${pB[0].y}" />
+            <line x1="${pCam.x}" y1="${pCam.y}" x2="${pB[1].x}" y2="${pB[1].y}" />
+            <line x1="${pCam.x}" y1="${pCam.y}" x2="${pB[2].x}" y2="${pB[2].y}" />
+            <line x1="${pCam.x}" y1="${pCam.y}" x2="${pB[3].x}" y2="${pB[3].y}" />
+          </g>
+          <polygon points="${pStr(pB)}" fill="rgba(249,115,22,0.08)" stroke="#f97316" stroke-width="1.8" />
+        `;
+      }
+
+      // センサーAの稜線＆合焦枠
+      const edgesASvg = `
+        <g stroke="#3b82f6" stroke-width="1.3">
+          <line x1="${pCam.x}" y1="${pCam.y}" x2="${pA[0].x}" y2="${pA[0].y}" />
+          <line x1="${pCam.x}" y1="${pCam.y}" x2="${pA[1].x}" y2="${pA[1].y}" />
+          <line x1="${pCam.x}" y1="${pCam.y}" x2="${pA[2].x}" y2="${pA[2].y}" />
+          <line x1="${pCam.x}" y1="${pCam.y}" x2="${pA[3].x}" y2="${pA[3].y}" />
+        </g>
+        <polygon points="${pStr(pA)}" fill="none" stroke="#60a5fa" stroke-width="1.9" />
+      `;
+
+      // DoFの4本エッジ（緑）
+      const dofEdges = [0,1,2,3].map(i =>
+        `<line x1="${pN[i].x.toFixed(1)}" y1="${pN[i].y.toFixed(1)}" x2="${pF[i].x.toFixed(1)}" y2="${pF[i].y.toFixed(1)}" stroke="#22c55e" stroke-width="1.1" opacity="0.85"/>`
+      ).join('');
+
+      frustumSvg.innerHTML = `
+        ${envSvg}
+        ${queue.map(q => q.svg).join('')}
+        ${dofEdges}
+        ${edgesASvg}
+        ${compBSvg}
+      `;
+    }
+
+    // 2. ファインダー描画（2センサー比較クロップ枠対応）
+    function drawFinderView(s) {
+      const W = 420, H = 300;
+      const pad = 16;
+      const maxFW = W - pad * 2, maxFH = H - pad * 2;
+
+      // 比較ON時は、AとBの広い方のセンサー枠を基準にして両方収める
+      const refW = s.compareOn ? Math.max(s.sensorA.w, s.sensorB.w) : s.sensorA.w;
+      const refH = s.compareOn ? Math.max(s.sensorA.h, s.sensorB.h) : s.sensorA.h;
+      const refAspect = refW / refH;
+
+      let fW = maxFW, fH = fW / refAspect;
+      if (fH > maxFH) { fH = maxFH; fW = fH * refAspect; }
+      const fX = (W - fW) / 2, fY = (H - fH) / 2;
+      const cx = W / 2, cy = H / 2;
+
+      const { f, r, u } = getCameraBasis(s.actualPan, s.actualTilt);
+      const tanHalfH = refW / (2 * s.focal);
+      const tanHalfV = refH / (2 * s.focal);
+      const NEAR = 0.2;
+
+      function toCam(pt) {
+        const vx = pt[0]-s.camPos[0], vy = pt[1]-s.camPos[1], vz = pt[2]-s.camPos[2];
+        return [
+          vx*r[0] + vy*r[1] + vz*r[2],
+          vx*u[0] + vy*u[1] + vz*u[2],
+          vx*f[0] + vy*f[1] + vz*f[2]
+        ];
+      }
+      function proj(cp) {
+        return {
+          x: cx + (cp[0] / (cp[2] * tanHalfH)) * (fW / 2),
+          y: cy - (cp[1] / (cp[2] * tanHalfV)) * (fH / 2)
+        };
+      }
+      function clipLine(p1, p2) {
+        let c1 = toCam(p1), c2 = toCam(p2);
+        if (c1[2] <= NEAR && c2[2] <= NEAR) return null;
+        if (c1[2] < NEAR) {
+          const t = (NEAR - c1[2]) / (c2[2] - c1[2]);
+          c1 = [c1[0]+t*(c2[0]-c1[0]), c1[1]+t*(c2[1]-c1[1]), NEAR];
+        } else if (c2[2] < NEAR) {
+          const t = (NEAR - c2[2]) / (c1[2] - c2[2]);
+          c2 = [c2[0]+t*(c1[0]-c2[0]), c2[1]+t*(c1[1]-c2[1]), NEAR];
+        }
+        return [proj(c1), proj(c2)];
+      }
+      function clipPoly(pts) {
+        const cp = pts.map(toCam), out = [];
+        for (let i = 0; i < cp.length; i++) {
+          const a = cp[i], b = cp[(i+1)%cp.length];
+          const aIn = a[2] >= NEAR, bIn = b[2] >= NEAR;
+          if (aIn && bIn) out.push(b);
+          else if (aIn && !bIn) {
+            const t = (NEAR - a[2]) / (b[2] - a[2]);
+            out.push([a[0]+t*(b[0]-a[0]), a[1]+t*(b[1]-a[1]), NEAR]);
+          } else if (!aIn && bIn) {
+            const t = (NEAR - a[2]) / (b[2] - a[2]);
+            out.push([a[0]+t*(b[0]-a[0]), a[1]+t*(b[1]-a[1]), NEAR]);
+            out.push(b);
+          }
+        }
+        return out.length >= 3 ? out.map(proj) : null;
+      }
+
+      const horizonY = cy + (Math.tan(s.actualTilt * Math.PI / 180) / tanHalfV) * (fH / 2);
+
+      let envSvg = '';
+      if (s.mode !== 'standard') {
+        s.polys.forEach(pl => {
+          const pts2 = clipPoly(pl.pts);
+          if (pts2) envSvg += `<polygon points="${pts2.map(p=>`${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}" fill="${pl.fill}" />`;
+        });
+        s.lines.forEach(ln => {
+          const seg = clipLine(ln.p1, ln.p2);
+          if (seg) {
+            const da = ln.dash ? ` stroke-dasharray="${ln.dash}"` : '';
+            envSvg += `<line x1="${seg[0].x.toFixed(1)}" y1="${seg[0].y.toFixed(1)}" x2="${seg[1].x.toFixed(1)}" y2="${seg[1].y.toFixed(1)}" stroke="${ln.color}" stroke-width="${ln.width || 1}"${da}/>`;
+          }
+        });
+      }
+
+      // 人物投影
+      const cTop = toCam([s.subjPos[0], s.subjPos[1], s.subjPos[2] + s.subH]);
+      const cBot = toCam([s.subjPos[0], s.subjPos[1], s.subjPos[2]]);
+      let personSvg = '';
+      if (cTop[2] > NEAR && cBot[2] > NEAR) {
+        const pTop = proj(cTop), pBot = proj(cBot);
+        const ph = Math.max(2, pBot.y - pTop.y);
+        const sc = ph / 100;
+        personSvg = `
+          <g transform="translate(${pTop.x}, ${pTop.y}) scale(${sc})">
+            <circle cx="0" cy="7.5" r="6.8" fill="#d0d7de" />
+            <path d="M -2.5,14 L 2.5,14 L 4,18 L 13,20 C 15.5,20.5 16.5,23 16.5,26 L 15,52 C 15,54 12,54 11.8,52 L 10.5,31 L 9,52 L 11,98 C 11,100 5.5,100 5,98 L 1.5,60 L -1.5,60 L -5,98 C -5.5,100 -11,100 -11,98 L -9,52 L -10.5,31 L -11.8,52 C -12,54 -15,54 -15,52 L -16.5,26 C -16.5,23 -15.5,20.5 -13,20 L -4,18 Z"
+                  fill="#d0d7de" />
+            <line x1="-4.5" y1="7" x2="4.5" y2="7" stroke="#161b22" stroke-width="0.7" opacity="0.5" />
+          </g>
+        `;
+      }
+
+      // センサーAの枠座標
+      const aW = fW * (s.sensorA.w / refW);
+      const aH = fH * (s.sensorA.h / refH);
+      const aX = cx - aW / 2, aY = cy - aH / 2;
+
+      // センサーBの枠座標（比較ON時）
+      let frameBSvg = '';
+      if (s.compareOn) {
+        const bW = fW * (s.sensorB.w / refW);
+        const bH = fH * (s.sensorB.h / refH);
+        const bX = cx - bW / 2, bY = cy - bH / 2;
+        frameBSvg = `
+          <rect x="${bX}" y="${bY}" width="${bW}" height="${bH}" fill="none" stroke="#f97316" stroke-width="2" stroke-dasharray="6 4" />
+          <rect x="${bX + 4}" y="${bY + bH - 18}" width="84" height="14" rx="3" fill="rgba(249,115,22,0.88)" />
+          <text x="${bX + 8}" y="${bY + bH - 8}" fill="#fff" font-size="9" font-weight="700">B: ${s.sensorB.short}</text>
+        `;
+      }
+
+      const tX1 = aX + aW / 3, tX2 = aX + (aW * 2) / 3;
+      const tY1 = aY + aH / 3, tY2 = aY + (aH * 2) / 3;
+
+      finderSvg.innerHTML = `
+        <defs>
+          <clipPath id="vfClip"><rect x="${fX}" y="${fY}" width="${fW}" height="${fH}" /></clipPath>
+        </defs>
+        <rect x="${fX}" y="${fY}" width="${fW}" height="${fH}" fill="#141920" />
+        <g clip-path="url(#vfClip)">
+          <rect x="${fX}" y="${horizonY}" width="${fW}" height="${Math.max(0, fY + fH - horizonY + 900)}" fill="#1a222d" />
+          <line x1="${fX}" y1="${horizonY}" x2="${fX + fW}" y2="${horizonY}" stroke="#3b4351" stroke-width="1" stroke-dasharray="3 3" />
+          ${envSvg}
+          ${personSvg}
+          <!-- 三分割ガイド（A枠基準） -->
+          <g stroke="rgba(255,255,255,0.12)" stroke-width="1">
+            <line x1="${tX1}" y1="${aY}" x2="${tX1}" y2="${aY + aH}" />
+            <line x1="${tX2}" y1="${aY}" x2="${tX2}" y2="${aY + aH}" />
+            <line x1="${aX}" y1="${tY1}" x2="${aX + aW}" y2="${tY1}" />
+            <line x1="${aX}" y1="${tY2}" x2="${aX + aW}" y2="${tY2}" />
+          </g>
+          <!-- センタークロス -->
+          <g stroke="rgba(255,255,255,0.35)" stroke-width="1">
+            <line x1="${cx - 6}" y1="${cy}" x2="${cx + 6}" y2="${cy}" />
+            <line x1="${cx}" y1="${cy - 6}" x2="${cx}" y2="${cy + 6}" />
+          </g>
+        </g>
+
+        <!-- センサーA枠（青） -->
+        <rect x="${aX}" y="${aY}" width="${aW}" height="${aH}" fill="none" stroke="${s.compareOn ? '#3b82f6' : '#8b949e'}" stroke-width="1.8" />
+        ${s.compareOn ? `
+          <rect x="${aX + 4}" y="${aY + 4}" width="84" height="14" rx="3" fill="rgba(59,130,246,0.9)" />
+          <text x="${aX + 8}" y="${aY + 14}" fill="#fff" font-size="9" font-weight="700">A: ${s.sensorA.short}</text>
+        ` : ''}
+        ${frameBSvg}
+      `;
+    }
+
+    // 初期化
+    initSensors();
+    populateLocationSpots();
+    setFocal(35);
+    setIris(2.8);
+  </script>
+</body>
+</html>
