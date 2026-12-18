@@ -850,19 +850,62 @@
       cursor: pointer;
     }
 
-    /* カメラ機種タブ（横スクロール可能・大きめタップ領域） */
-    .cam-tab-bar {
+    /* カメラ機種タブ（横スクロール可能・左右インジケータ付き） */
+    .cam-tab-wrap {
       flex: 0 0 auto;
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: #12161c;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cam-tab-bar {
+      flex: 1;
       display: flex;
       gap: 7px;
       padding: 9px 10px;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
-      background: #12161c;
-      border-bottom: 1px solid var(--border);
+      scroll-behavior: smooth;
     }
 
     .cam-tab-bar::-webkit-scrollbar { display: none; }
+
+    .cam-scroll-btn {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 30px;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: #ffffff;
+      cursor: pointer;
+      z-index: 3;
+      padding: 0;
+      transition: opacity 0.15s;
+    }
+
+    .cam-scroll-btn.left {
+      left: 0;
+      background: linear-gradient(90deg, rgba(18, 22, 28, 0.96) 55%, rgba(18, 22, 28, 0));
+      padding-right: 4px;
+    }
+
+    .cam-scroll-btn.right {
+      right: 0;
+      background: linear-gradient(270deg, rgba(18, 22, 28, 0.96) 55%, rgba(18, 22, 28, 0));
+      padding-left: 4px;
+    }
+
+    .cam-scroll-btn.hidden-arrow {
+      opacity: 0;
+      pointer-events: none;
+    }
 
     .cam-tab {
       flex: 0 0 auto;
@@ -1254,7 +1297,11 @@
         <div class="modal-title" id="modalTitle">センサーA を選択</div>
         <button type="button" class="modal-close" id="modalCloseBtn">閉じる</button>
       </div>
-      <div class="cam-tab-bar" id="modalCamTabs"></div>
+      <div class="cam-tab-wrap">
+        <button type="button" class="cam-scroll-btn left hidden-arrow" id="camScrollLeft" aria-label="左へスクロール">◀</button>
+        <div class="cam-tab-bar" id="modalCamTabs"></div>
+        <button type="button" class="cam-scroll-btn right hidden-arrow" id="camScrollRight" aria-label="右へスクロール">▶</button>
+      </div>
       <div class="sensor-table-head">
         <span>フォーマット</span>
         <span>解像度</span>
@@ -1530,6 +1577,8 @@
     const modalTitle = document.getElementById('modalTitle');
     const modalCloseBtn = document.getElementById('modalCloseBtn');
     const modalCamTabs = document.getElementById('modalCamTabs');
+    const camScrollLeft = document.getElementById('camScrollLeft');
+    const camScrollRight = document.getElementById('camScrollRight');
     const modalSensorList = document.getElementById('modalSensorList');
 
     const stdDistRow = document.getElementById('stdDistRow');
@@ -1680,6 +1729,29 @@
     }
 
     // === 専用センサー選択モーダル制御 ===
+    function updateCamTabArrows() {
+      const el = modalCamTabs;
+      const maxScroll = el.scrollWidth - el.clientWidth;
+      if (maxScroll <= 2) {
+        camScrollLeft.classList.add('hidden-arrow');
+        camScrollRight.classList.add('hidden-arrow');
+        return;
+      }
+      camScrollLeft.classList.toggle('hidden-arrow', el.scrollLeft <= 2);
+      camScrollRight.classList.toggle('hidden-arrow', el.scrollLeft >= maxScroll - 2);
+    }
+
+    modalCamTabs.addEventListener('scroll', updateCamTabArrows, { passive: true });
+    camScrollLeft.addEventListener('click', () => {
+      modalCamTabs.scrollBy({ left: -160, behavior: 'smooth' });
+    });
+    camScrollRight.addEventListener('click', () => {
+      modalCamTabs.scrollBy({ left: 160, behavior: 'smooth' });
+    });
+    window.addEventListener('resize', () => {
+      if (!sensorModal.classList.contains('hidden')) updateCamTabArrows();
+    });
+
     function openSensorModal(target) {
       modalTarget = target;
       const current = target === 'A' ? selectedA : selectedB;
@@ -1689,6 +1761,11 @@
       renderModalCamTabs();
       renderModalSensorList();
       sensorModal.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        const activeBtn = modalCamTabs.querySelector('.cam-tab.active');
+        if (activeBtn) activeBtn.scrollIntoView({ inline: 'center', block: 'nearest' });
+        updateCamTabArrows();
+      });
     }
 
     function closeSensorModal() {
