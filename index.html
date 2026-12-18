@@ -467,9 +467,14 @@
       outline: none;
     }
 
+    .mini-select.maker-select {
+      flex: 0 0 92px;
+    }
+
     .sq-select {
       flex: 0 0 auto;
       width: 110px;
+      margin-left: auto;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 5px;
@@ -1024,7 +1029,7 @@
         <div class="svg-wrap interactive" id="frustumBox">
           <svg id="frustumSvg" viewBox="0 0 420 300" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"></svg>
         </div>
-        <div class="pane-hint">ドラッグで回転</div>
+        <div class="pane-hint">ドラッグで回転 / ピンチで拡縮</div>
         <button type="button" class="label-toggle-btn" id="toggle3dLabelsBtn">数値 ON</button>
       </div>
 
@@ -1092,8 +1097,7 @@
               <button type="button" class="cat-btn" data-cat="放送">放送</button>
               <button type="button" class="cat-btn" data-cat="シネマ">シネマ</button>
             </div>
-            <select id="makerSelect" class="mini-select hidden"></select>
-            <span id="manualHint" style="font-size:0.66rem; color:var(--muted); margin-left:auto;">4.3〜2000mm</span>
+            <span id="manualHint" style="font-size:0.66rem; color:var(--muted); white-space:nowrap;">4.3〜2000mm</span>
             <select id="sqSelect" class="sq-select" title="アナモフィック デスクイーズ倍率">
               <option value="1">球面 1.0x</option>
               <option value="1.25">Anamorphic 1.25x</option>
@@ -1106,6 +1110,7 @@
           </div>
 
           <div class="lens-model-row hidden" id="lensModelRow">
+            <select id="makerSelect" class="mini-select maker-select"></select>
             <select id="lensSelect" class="mini-select"></select>
             <button type="button" class="ext-btn" id="extBtn" disabled>2x EXT</button>
           </div>
@@ -1573,8 +1578,9 @@
     let focalLength = 28.0;
     let fNumber = 2.8;
 
-    const DEFAULT_YAW = 32, DEFAULT_PITCH = 22;
-    let viewYawDeg = DEFAULT_YAW, viewPitchDeg = DEFAULT_PITCH;
+    const DEFAULT_YAW = 32, DEFAULT_PITCH = 22, DEFAULT_ZOOM = 1.0;
+    const MIN_VIEW_ZOOM = 0.4, MAX_VIEW_ZOOM = 5.0;
+    let viewYawDeg = DEFAULT_YAW, viewPitchDeg = DEFAULT_PITCH, viewZoom = DEFAULT_ZOOM;
     let latestScene = null;
 
     // 外部 cameras.md 読み込み（解像度列あり・なし両対応）
@@ -1641,23 +1647,33 @@
           const t = line.trim();
           if (!t.startsWith('|')) return;
           const cols = t.split('|').slice(1, -1).map(c => c.trim());
-          if (cols.length < 7) return;
-          if (cols[0] === 'カテゴリ' || cols[0].startsWith(':--') || cols[0].startsWith('---')) return;
+          if (cols.length < 6) return;
+          if (cols[0].includes('カテゴリ') || cols[0].startsWith(':--') || cols[0].startsWith('---')) return;
           const min = parseFloat(cols[3]);
           const max = parseFloat(cols[4]);
           const fMin = parseFloat(cols[5]);
           if (!(min > 0 && max >= min && fMin > 0)) return;
+          const rawCat = cols[0];
+          const normCat = /放送|broadcast|eng|b4/i.test(rawCat) ? '放送' : (/シネマ|cinema|cine|pl/i.test(rawCat) ? 'シネマ' : rawCat);
+          const extCol = cols[6] || '';
           const sqCol = cols[7] || '';
           const sqMatch = sqCol.match(/([0-9.]+)\s*x/i);
           parsed.push({
-            cat: cols[0], maker: cols[1], model: cols[2],
+            cat: normCat, maker: cols[1], model: cols[2],
             min, max, fMin,
-            ext: /2x/i.test(cols[6]),
+            ext: /2x|あり|yes|○/i.test(extCol),
             sq: sqMatch ? parseFloat(sqMatch[1]) : 1.0
           });
         });
         if (parsed.length > 0) {
-          LENS_DB = parsed;
+          // どちらかのカテゴリが空になった場合は内蔵データで補完
+          const hasBroad = parsed.some(l => l.cat === '放送');
+          const hasCine = parsed.some(l => l.cat === 'シネマ');
+          LENS_DB = [
+            ...parsed,
+            ...(hasBroad ? [] : FALLBACK_LENSES.filter(l => l.cat === '放送')),
+            ...(hasCine ? [] : FALLBACK_LENSES.filter(l => l.cat === 'シネマ'))
+          ];
           if (currentLensCat !== 'manual') populateMakers();
         }
       } catch (e) {}
@@ -1964,7 +1980,6 @@
         currentLensCat = btn.dataset.cat;
         lensCatBtns.forEach(b => b.classList.toggle('active', b === btn));
         const isManual = currentLensCat === 'manual';
-        makerSelect.classList.toggle('hidden', isManual);
         lensModelRow.classList.toggle('hidden', isManual);
         manualHint.classList.toggle('hidden', !isManual);
         if (isManual) {
@@ -2032,35 +2047,94 @@
 
     resetPTBtn.addEventListener('click', () => { panEl.value = 0; tiltEl.value = 0; calculate(); });
     resetViewBtn.addEventListener('click', () => {
-      viewYawDeg = DEFAULT_YAW; viewPitchDeg = DEFAULT_PITCH;
-      if (latestScene) draw3DView(latestScene);
+      viewYawDeg = DEFAULT_YAW; viewPitchDeg = DEFAULT_PITCH; viewZoom = DEFAULT_ZOOM;
+      if (latestScene) { update3DMeta(latestScene); draw3DView(latestScene); }
     });
 
-    // 3Dドラッグ回転
+    function update3DMeta(s) {
+      const zTxt = Math.abs(viewZoom - 1.0) > 0.03 ? ` | ×${viewZoom.toFixed(1)}` : '';
+      view3dMeta.textContent = `距離 ${s.dist.toFixed(1)}m${zTxt}`;
+    }
+
+    // 3Dドラッグ回転 & ピンチイン・アウト拡大縮小 & ホイール拡縮
+    const activePointers = new Map();
     let isDragging = false, lastX = 0, lastY = 0;
+    let pinchStartDist = 0, pinchStartZoom = 1.0;
+
+    function getPinchDist() {
+      const pts = Array.from(activePointers.values());
+      return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    }
+
     frustumBox.addEventListener('pointerdown', (e) => {
-      isDragging = true; lastX = e.clientX; lastY = e.clientY;
-      frustumBox.classList.add('dragging');
+      e.preventDefault();
       frustumBox.setPointerCapture(e.pointerId);
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (activePointers.size === 1) {
+        isDragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        frustumBox.classList.add('dragging');
+      } else if (activePointers.size === 2) {
+        isDragging = false;
+        pinchStartDist = Math.max(10, getPinchDist());
+        pinchStartZoom = viewZoom;
+      }
     });
+
     frustumBox.addEventListener('pointermove', (e) => {
-      if (!isDragging || !latestScene) return;
-      const dx = e.clientX - lastX, dy = e.clientY - lastY;
-      lastX = e.clientX; lastY = e.clientY;
-      viewYawDeg = (viewYawDeg - dx * 0.55) % 360;
-      viewPitchDeg = Math.max(4, Math.min(85, viewPitchDeg + dy * 0.45));
-      draw3DView(latestScene);
+      if (!activePointers.has(e.pointerId) || !latestScene) return;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (activePointers.size === 2) {
+        const curDist = getPinchDist();
+        if (pinchStartDist > 0) {
+          viewZoom = Math.max(MIN_VIEW_ZOOM, Math.min(MAX_VIEW_ZOOM, pinchStartZoom * (curDist / pinchStartDist)));
+          update3DMeta(latestScene);
+          draw3DView(latestScene);
+        }
+      } else if (activePointers.size === 1 && isDragging) {
+        const dx = e.clientX - lastX, dy = e.clientY - lastY;
+        lastX = e.clientX; lastY = e.clientY;
+        viewYawDeg = (viewYawDeg - dx * 0.55) % 360;
+        viewPitchDeg = Math.max(4, Math.min(85, viewPitchDeg + dy * 0.45));
+        draw3DView(latestScene);
+      }
     });
+
     function endDrag(e) {
-      if (!isDragging) return;
-      isDragging = false;
-      frustumBox.classList.remove('dragging');
-      if (e.pointerId !== undefined && frustumBox.hasPointerCapture(e.pointerId)) {
-        frustumBox.releasePointerCapture(e.pointerId);
+      if (e.pointerId !== undefined) {
+        activePointers.delete(e.pointerId);
+        if (frustumBox.hasPointerCapture(e.pointerId)) {
+          frustumBox.releasePointerCapture(e.pointerId);
+        }
+      }
+      if (activePointers.size === 1) {
+        const rem = Array.from(activePointers.values())[0];
+        lastX = rem.x;
+        lastY = rem.y;
+        isDragging = true;
+      } else if (activePointers.size === 0) {
+        isDragging = false;
+        frustumBox.classList.remove('dragging');
       }
     }
     frustumBox.addEventListener('pointerup', endDrag);
     frustumBox.addEventListener('pointercancel', endDrag);
+
+    // iOS Safariのページ全体ピンチズームを3Dビュー内のみ抑止
+    frustumBox.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+    frustumBox.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
+
+    // PC向けマウスホイール拡大縮小
+    frustumBox.addEventListener('wheel', (e) => {
+      if (!latestScene) return;
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.12 : (1 / 1.12);
+      viewZoom = Math.max(MIN_VIEW_ZOOM, Math.min(MAX_VIEW_ZOOM, viewZoom * factor));
+      update3DMeta(latestScene);
+      draw3DView(latestScene);
+    }, { passive: false });
 
     function getCameraBasis(panDeg, tiltDeg) {
       const psi = panDeg * Math.PI / 180;
@@ -2286,7 +2360,7 @@
       aRangeH.textContent = `${fmtNumM(oA.rangeH)}m`;
       aDof.textContent = fmtDofRange(oA.nearM, oA.farM);
 
-      view3dMeta.textContent = `距離 ${scene.dist.toFixed(1)}m`;
+      update3DMeta(scene);
       vfMeta.textContent = compareOn
         ? `A:${sensorA.short} / B:${sensorB.short}`
         : `${oA.aspect.toFixed(2)}:1 | ${scene.focal < 100 ? scene.focal.toFixed(1) : Math.round(scene.focal)}mm`;
@@ -2422,7 +2496,7 @@
         const rad = Math.hypot(p[0]-px0, p[1]-py0, p[2]-pz0);
         if (rad > maxR) maxR = rad;
       });
-      const scale = Math.min((W - 64) / (maxR * 2.2), (H - 64) / (maxR * 1.98));
+      const scale = Math.min((W - 64) / (maxR * 2.2), (H - 64) / (maxR * 1.98)) * viewZoom;
 
       function P(x, y, z) {
         const dx = x - px0, dy = y - py0, dz = z - pz0;
