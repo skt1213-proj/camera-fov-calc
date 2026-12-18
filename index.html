@@ -19,11 +19,16 @@
       --text: #e6edf3;
       --muted: #8b949e;
       --accent: #3b82f6;
+      --accent-bright: #60a5fa;
       --accent-soft: rgba(59, 130, 246, 0.16);
       --orange: #f97316;
+      --orange-bright: #fb923c;
       --orange-soft: rgba(249, 115, 22, 0.16);
       --red: #ef4444;
+      --red-bright: #f87171;
       --green: #22c55e;
+      --green-bright: #4ade80;
+      --purple: #a855f7;
     }
 
     * {
@@ -61,7 +66,7 @@
     /* 1. 上部ヘッダー */
     .top-header {
       flex: 0 0 auto;
-      padding: 5px 10px;
+      padding: 5px 8px;
       display: flex;
       flex-direction: column;
       gap: 5px;
@@ -85,9 +90,7 @@
       gap: 2px;
     }
 
-    .seg-group.full {
-      flex: 1;
-    }
+    .seg-group.full { flex: 1; }
 
     .seg-btn {
       flex: 1;
@@ -96,11 +99,10 @@
       color: var(--muted);
       font-size: 0.76rem;
       font-weight: 600;
-      padding: 4px 8px;
+      padding: 4px 6px;
       border-radius: 5px;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.15s, color 0.15s;
     }
 
     .seg-btn.active {
@@ -112,9 +114,9 @@
       background: var(--panel);
       border: 1px solid var(--border);
       color: var(--muted);
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 4px 9px;
       border-radius: 7px;
       cursor: pointer;
       display: flex;
@@ -141,11 +143,11 @@
       box-shadow: 0 0 6px var(--orange);
     }
 
-    /* 2. ビューポートエリア */
+    /* 2. ビューポート */
     .viewport-area {
       flex: 1 1 0;
       min-height: 140px;
-      padding: 5px 10px 4px;
+      padding: 5px 8px 4px;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
@@ -176,9 +178,9 @@
       font-size: 0.64rem;
       font-weight: 700;
       color: #cbd5e1;
-      background: rgba(13, 17, 23, 0.8);
+      background: rgba(13, 17, 23, 0.82);
       border: 1px solid rgba(47, 53, 64, 0.9);
-      padding: 1px 5px;
+      padding: 1px 6px;
       border-radius: 4px;
       pointer-events: none;
     }
@@ -188,23 +190,47 @@
       top: 4px;
       right: 5px;
       z-index: 2;
-      font-size: 0.62rem;
+      font-size: 0.61rem;
       color: var(--muted);
-      background: rgba(13, 17, 23, 0.78);
+      background: rgba(13, 17, 23, 0.8);
       padding: 1px 5px;
       border-radius: 4px;
       pointer-events: none;
       font-variant-numeric: tabular-nums;
+      max-width: 68%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .pane-hint {
       position: absolute;
       bottom: 3px;
-      left: 5px;
+      left: 6px;
       z-index: 2;
-      font-size: 0.6rem;
-      color: rgba(139, 148, 158, 0.75);
+      font-size: 0.58rem;
+      color: rgba(139, 148, 158, 0.72);
       pointer-events: none;
+    }
+
+    .label-toggle-btn {
+      position: absolute;
+      bottom: 4px;
+      right: 5px;
+      z-index: 3;
+      background: rgba(27, 31, 38, 0.88);
+      border: 1px solid var(--border);
+      color: #93c5fd;
+      font-size: 0.58rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .label-toggle-btn.off {
+      color: var(--muted);
+      border-color: rgba(44, 51, 63, 0.6);
     }
 
     .svg-wrap {
@@ -224,120 +250,141 @@
     .svg-wrap.interactive.dragging { cursor: grabbing; }
     .svg-wrap svg { width: 100%; height: 100%; display: block; }
 
-    /* 3. 全幅センサー数値フレーム（青枠A / オレンジ枠B） */
-    .metrics-area {
+    /* 3. 数値表示エリア（全幅フレーム＋大きめセンサーサイズ表記＋独立升目） */
+    .metrics-section {
       flex: 0 0 auto;
-      padding: 2px 10px 5px;
+      padding: 2px 8px 5px;
       display: flex;
       flex-direction: column;
       gap: 5px;
     }
 
     .sensor-frame {
-      position: relative;
+      background: var(--card);
       border-radius: 8px;
-      padding: 13px 5px 5px;
-      background: #151920;
-    }
-
-    .sensor-frame.frame-a {
+      padding: 0 5px 5px;
       border: 1.5px solid var(--accent);
-      background: linear-gradient(180deg, rgba(59, 130, 246, 0.08) 0%, #141820 100%);
+      overflow: hidden;
     }
 
-    .sensor-frame.frame-b {
-      border: 1.5px solid var(--orange);
-      background: linear-gradient(180deg, rgba(249, 115, 22, 0.08) 0%, #141820 100%);
+    .sensor-frame.frame-b { border-color: var(--orange); }
+
+    .frame-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin: 0 -5px 4px;
+      padding: 3px 7px;
+      background: rgba(59, 130, 246, 0.16);
+      border-bottom: 1px solid rgba(59, 130, 246, 0.28);
+    }
+
+    .sensor-frame.frame-b .frame-header {
+      background: rgba(249, 115, 22, 0.16);
+      border-bottom-color: rgba(249, 115, 22, 0.28);
     }
 
     .frame-badge {
-      position: absolute;
-      top: 0;
-      left: 0;
-      font-size: 0.62rem;
-      font-weight: 700;
-      color: #ffffff;
-      padding: 1px 7px;
-      border-bottom-right-radius: 6px;
-      border-top-left-radius: 6px;
-      line-height: 1.3;
-    }
-
-    .frame-a .frame-badge { background: var(--accent); }
-    .frame-b .frame-badge { background: var(--orange); }
-
-    .cells-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr) 1.35fr;
-      gap: 4px;
-    }
-
-    .cell-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-width: 0;
-    }
-
-    .cell-lbl {
-      font-size: 0.56rem;
-      color: var(--muted);
-      line-height: 1.1;
-      margin-bottom: 2px;
-      letter-spacing: 0.02em;
-    }
-
-    .cell-box {
-      width: 100%;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 3px 2px;
-      text-align: center;
-      font-size: 0.86rem;
+      font-size: 0.68rem;
       font-weight: 800;
+      color: #ffffff;
+      background: var(--accent);
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 52%;
+    }
+
+    .sensor-frame.frame-b .frame-badge { background: var(--orange); }
+
+    .frame-size-info {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #ffffff;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      line-height: 1.2;
     }
 
-    .val-a { color: #60a5fa; }
-    .val-b { color: #fb923c; }
-    .val-red { color: #f87171; }
-    .val-green { color: #4ade80; font-size: 0.78rem; }
+    .frame-size-info .ic-tag {
+      font-size: 0.64rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-left: 5px;
+    }
 
-    /* 4. 下部固定コントロール・ドック */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1.35fr;
+      gap: 4px;
+    }
+
+    .metric-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .metric-lbl {
+      font-size: 0.58rem;
+      color: var(--muted);
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .metric-cell {
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 4px 2px;
+      text-align: center;
+      font-size: 0.92rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .metric-cell.c-blue { color: var(--accent-bright); }
+    .metric-cell.c-orange { color: var(--orange-bright); }
+    .metric-cell.c-red { color: var(--red-bright); border-color: rgba(239, 68, 68, 0.35); }
+    .metric-cell.c-green { color: var(--green-bright); border-color: rgba(34, 197, 94, 0.35); font-size: 0.8rem; padding: 5px 2px; }
+
+    /* 4. 下部固定コントロール・ドック（PAN〜IRIS固定・下部設定のみスクロール） */
     .control-dock {
-      flex: 0 0 auto;
-      max-height: 54dvh;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      -webkit-overflow-scrolling: touch;
+      flex: 0 1 auto;
+      max-height: 56dvh;
+      overflow: hidden;
       background: #151920;
       border-top: 1px solid var(--border);
-      padding: 7px 10px 10px;
+      padding: 6px 8px 8px;
       display: flex;
       flex-direction: column;
       gap: 6px;
+      min-height: 0;
     }
 
-    .panel-card {
+    .slider-block {
+      flex: 0 0 auto;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 7px 9px;
+      padding: 6px 9px;
       display: flex;
       flex-direction: column;
       gap: 6px;
-    }
-
-    .slider-touch-lock {
       touch-action: none;
     }
 
-    /* PAN / TILT 横並び */
     .pt-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -348,22 +395,209 @@
     .pt-item {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 1px;
       touch-action: none;
     }
 
     .pt-head {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: baseline;
       font-size: 0.68rem;
       color: var(--muted);
-      font-weight: 600;
     }
 
-    .pt-head .val {
+    .pt-head strong {
       color: #ffffff;
+      font-size: 0.74rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 焦点距離エリア */
+    .focal-section {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-top: 5px;
+      border-top: 1px solid var(--border);
+      touch-action: none;
+    }
+
+    .lens-filter-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .lens-cat-tabs {
+      display: flex;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .cat-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.68rem;
       font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .cat-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .mini-select {
+      flex: 1;
+      min-width: 0;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--text);
+      font-size: 0.74rem;
+      padding: 4px 6px;
+      outline: none;
+    }
+
+    .sq-select {
+      flex: 0 0 auto;
+      width: 110px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: #e2e8f0;
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 4px 4px;
+      outline: none;
+    }
+
+    .sq-select.active {
+      border-color: var(--purple);
+      color: #d8b4fe;
+      background: rgba(168, 85, 247, 0.16);
+    }
+
+    .lens-model-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .ext-btn {
+      flex-shrink: 0;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .ext-btn.active {
+      background: rgba(234, 179, 8, 0.2);
+      border-color: #eab308;
+      color: #fde047;
+    }
+
+    .ext-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .focal-control-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      touch-action: none;
+    }
+
+    .focal-input-box {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      background: var(--panel);
+      border: 1.5px solid var(--accent);
+      border-radius: 6px;
+      padding: 2px 6px;
+      width: 96px;
+    }
+
+    .focal-input-box input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+      padding: 4px 0;
+      text-align: right;
+    }
+
+    .focal-input-box span {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-left: 3px;
+      flex-shrink: 0;
+    }
+
+    .slider-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      touch-action: none;
+    }
+
+    .range-ends {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.6rem;
+      color: var(--muted);
+      margin-top: -2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* IRISエリア */
+    .iris-section {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-top: 5px;
+      border-top: 1px solid var(--border);
+      touch-action: none;
+    }
+
+    .iris-line {
+      display: grid;
+      grid-template-columns: 62px 1fr 44px;
+      align-items: center;
+      gap: 6px;
+      touch-action: none;
+    }
+
+    .slider-lbl {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .slider-val {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--green-bright);
+      text-align: right;
       font-variant-numeric: tabular-nums;
     }
 
@@ -376,126 +610,7 @@
       touch-action: none;
     }
 
-    input[type="range"].iris-slider {
-      accent-color: var(--green);
-    }
-
-    /* レンズセレクター（カテゴリ + メーカー + レンズ + 2x EXT） */
-    .lens-filter-row {
-      display: grid;
-      grid-template-columns: auto 1fr;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .cat-seg {
-      display: flex;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 2px;
-      gap: 2px;
-    }
-
-    .cat-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 3px 7px;
-      border-radius: 4px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .cat-btn.active {
-      background: var(--accent);
-      color: #fff;
-    }
-
-    .lens-select-row {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .ext-btn {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 5px 8px;
-      border-radius: 5px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .ext-btn.active {
-      background: rgba(234, 179, 8, 0.2);
-      border-color: #eab308;
-      color: #fde047;
-    }
-
-    .ext-btn:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
-
-    /* 焦点距離：大きめ手入力欄 + スライダー */
-    .focal-main-row {
-      display: grid;
-      grid-template-columns: 92px 1fr;
-      gap: 8px;
-      align-items: center;
-      touch-action: none;
-    }
-
-    .focal-input-box {
-      display: flex;
-      align-items: center;
-      background: var(--panel);
-      border: 1.5px solid var(--accent);
-      border-radius: 6px;
-      padding: 2px 6px;
-    }
-
-    .focal-input-box input {
-      width: 100%;
-      background: transparent;
-      border: none;
-      color: #ffffff;
-      font-size: 1.05rem;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      outline: none;
-      padding: 3px 0;
-      min-width: 0;
-    }
-
-    .focal-input-box span {
-      font-size: 0.7rem;
-      color: var(--muted);
-      margin-left: 2px;
-      flex-shrink: 0;
-    }
-
-    .range-wrap {
-      display: flex;
-      flex-direction: column;
-      touch-action: none;
-    }
-
-    .range-ends {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.6rem;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-      margin-top: -2px;
-    }
+    input[type="range"].iris-slider { accent-color: var(--green); }
 
     /* プリセットボタン（右揃え） */
     .chip-row {
@@ -503,6 +618,7 @@
       justify-content: flex-end;
       flex-wrap: wrap;
       gap: 4px;
+      touch-action: manipulation;
     }
 
     .chip {
@@ -520,41 +636,105 @@
     .chip.active {
       background: var(--accent);
       border-color: var(--accent);
-      color: #fff;
+      color: #ffffff;
     }
 
     .chip.iris-chip.active {
       background: #16a34a;
-      border-color: #22c55e;
-      color: #fff;
+      border-color: var(--green);
+      color: #ffffff;
     }
 
-    .chip:disabled {
-      opacity: 0.3;
-      cursor: not-allowed;
-    }
+    .chip:disabled { opacity: 0.3; cursor: not-allowed; }
 
-    /* 入力フォーム共通 */
-    select, input[type="number"] {
-      width: 100%;
-      padding: 5px 7px;
-      background: var(--panel);
+    /* 下部設定パネル（ここだけが独立スクロール） */
+    .inputs-block {
+      flex: 1 1 auto;
+      min-height: 88px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 5px;
-      color: var(--text);
-      font-size: 0.78rem;
-      outline: none;
-      min-width: 0;
+      border-radius: 8px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
 
-    select:focus, input[type="number"]:focus {
-      border-color: var(--accent);
+    .sensor-picker-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--panel);
+      border: 1.5px solid rgba(59, 130, 246, 0.75);
+      border-radius: 7px;
+      padding: 7px 9px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: var(--text);
+    }
+
+    .sensor-picker-btn.sensor-b {
+      border-color: rgba(249, 115, 22, 0.75);
+    }
+
+    .sp-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sp-role {
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: #93c5fd;
+    }
+
+    .sensor-picker-btn.sensor-b .sp-role { color: #fdba74; }
+
+    .sp-change {
+      font-size: 0.64rem;
+      color: #cbd5e1;
+      background: #252b35;
+      border: 1px solid var(--border);
+      padding: 1px 7px;
+      border-radius: 4px;
+    }
+
+    .sp-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sp-name {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .sp-specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-variant-numeric: tabular-nums;
+      color: #cbd5e1;
+    }
+
+    .sp-specs strong {
+      color: #ffffff;
+      font-weight: 700;
     }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .grid-4 { display: grid; grid-template-columns: 1.3fr 1.3fr 0.85fr 0.75fr; gap: 5px; }
-    .grid-3-std { display: grid; grid-template-columns: 1.5fr 0.85fr 0.75fr; gap: 6px; }
 
     .field {
       display: flex;
@@ -564,17 +744,25 @@
     }
 
     .field label {
-      font-size: 0.62rem;
+      font-size: 0.63rem;
       color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .field.sensor-a select { border-color: rgba(59, 130, 246, 0.75); }
-    .field.sensor-a label { color: #93c5fd; }
-    .field.sensor-b select { border-color: rgba(249, 115, 22, 0.75); }
-    .field.sensor-b label { color: #fdba74; }
+    .field select,
+    .field input[type="number"] {
+      width: 100%;
+      padding: 5px 6px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--text);
+      font-size: 0.8rem;
+      outline: none;
+      min-width: 0;
+    }
 
     .loc-note {
       font-size: 0.66rem;
@@ -582,7 +770,7 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 5px;
-      padding: 4px 7px;
+      padding: 4px 6px;
     }
 
     .reset-row {
@@ -602,9 +790,203 @@
       cursor: pointer;
     }
 
-    .reset-btn:active {
+    .reset-btn:active { background: var(--accent); color: #fff; }
+
+    /* === 専用センサー選択モーダル（縦列揃え・大きめ文字・イメージサークル明記） === */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 900px;
+      height: 86dvh;
+      background: #161b22;
+      border-top: 2px solid var(--accent);
+      border-radius: 14px 14px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .modal-sheet.mode-b { border-top-color: var(--orange); }
+
+    .modal-header {
+      flex: 0 0 auto;
+      padding: 11px 12px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: #1b212b;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .modal-close {
+      background: #252b35;
+      border: 1px solid var(--border);
+      color: #e6edf3;
+      border-radius: 6px;
+      padding: 5px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* カメラ機種タブ（横スクロール可能・大きめタップ領域） */
+    .cam-tab-bar {
+      flex: 0 0 auto;
+      display: flex;
+      gap: 7px;
+      padding: 9px 10px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      background: #12161c;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cam-tab-bar::-webkit-scrollbar { display: none; }
+
+    .cam-tab {
+      flex: 0 0 auto;
+      background: #212731;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .cam-tab.active {
       background: var(--accent);
-      color: #fff;
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .modal-sheet.mode-b .cam-tab.active {
+      background: var(--orange);
+      border-color: var(--orange);
+    }
+
+    /* 縦列固定テーブルヘッダー（390px幅でも大きく崩れない列幅配分） */
+    .sensor-table-head,
+    .sensor-row {
+      display: grid;
+      grid-template-columns: minmax(96px, 1.2fr) minmax(76px, 0.92fr) minmax(94px, 1.1fr) minmax(56px, 0.68fr);
+      gap: 6px;
+      align-items: center;
+      padding: 8px 9px;
+    }
+
+    .sensor-table-head {
+      flex: 0 0 auto;
+      background: #1b212b;
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      color: #94a3b8;
+      line-height: 1.15;
+    }
+
+    .sensor-table-head span:nth-child(2),
+    .sensor-table-head span:nth-child(3),
+    .sensor-table-head span:nth-child(4) {
+      text-align: right;
+    }
+
+    .sensor-list-body {
+      flex: 1 1 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+
+    .sensor-row {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(44, 51, 63, 0.8);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      padding-top: 13px;
+      padding-bottom: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sensor-row:active { background: rgba(59, 130, 246, 0.14); }
+
+    .sensor-row.selected {
+      background: rgba(59, 130, 246, 0.22);
+      box-shadow: inset 4px 0 0 var(--accent);
+    }
+
+    .modal-sheet.mode-b .sensor-row.selected {
+      background: rgba(249, 115, 22, 0.22);
+      box-shadow: inset 4px 0 0 var(--orange);
+    }
+
+    .col-fmt {
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.25;
+      word-break: keep-all;
+    }
+
+    .anamo-pill {
+      display: inline-block;
+      margin-top: 2px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(168, 85, 247, 0.24);
+      border: 1px solid rgba(168, 85, 247, 0.75);
+      color: #e9d5ff;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .col-res {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .col-size {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #93c5fd;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .modal-sheet.mode-b .col-size { color: #fdba74; }
+
+    .col-ic {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #cbd5e1;
+      text-align: right;
+      white-space: nowrap;
     }
 
     .hidden { display: none !important; }
@@ -612,7 +994,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- 1. 上部ヘッダー -->
+    <!-- 1. ヘッダー -->
     <header class="top-header">
       <div class="header-row">
         <div class="seg-group full" id="viewTabs">
@@ -634,15 +1016,16 @@
       </div>
     </header>
 
-    <!-- 2. ビューポート：3Dビュー ＆ ファインダー -->
+    <!-- 2. ビューポート -->
     <section class="viewport-area" id="viewportArea">
       <div class="view-pane view3d-pane">
         <div class="pane-badge">3Dビュー</div>
-        <div class="pane-sub" id="view3dMeta">5.0m</div>
+        <div class="pane-sub" id="view3dMeta">距離 5.0m</div>
         <div class="svg-wrap interactive" id="frustumBox">
           <svg id="frustumSvg" viewBox="0 0 420 300" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"></svg>
         </div>
         <div class="pane-hint">ドラッグで回転</div>
+        <button type="button" class="label-toggle-btn" id="toggle3dLabelsBtn">数値 ON</button>
       </div>
 
       <div class="view-pane vf-pane">
@@ -654,162 +1037,158 @@
       </div>
     </section>
 
-    <!-- 3. 全幅センサー数値フレーム -->
-    <section class="metrics-area">
-      <!-- センサーA（青枠） -->
+    <!-- 3. 数値表示（全幅フレーム＋大きめセンサーサイズ表記＋独立升目） -->
+    <section class="metrics-section">
       <div class="sensor-frame frame-a">
-        <div class="frame-badge" id="badgeA">A: 2/3型</div>
-        <div class="cells-grid">
-          <div class="cell-wrap">
-            <span class="cell-lbl">水平</span>
-            <div class="cell-box val-a" id="fovHA">-</div>
-          </div>
-          <div class="cell-wrap">
-            <span class="cell-lbl">垂直</span>
-            <div class="cell-box val-a" id="fovVA">-</div>
-          </div>
-          <div class="cell-wrap">
-            <span class="cell-lbl">対角</span>
-            <div class="cell-box val-a" id="fovDA">-</div>
-          </div>
-          <div class="cell-wrap">
-            <span class="cell-lbl">幅</span>
-            <div class="cell-box val-red" id="rangeWA">-</div>
-          </div>
-          <div class="cell-wrap">
-            <span class="cell-lbl">高</span>
-            <div class="cell-box val-red" id="rangeHA">-</div>
-          </div>
-          <div class="cell-wrap">
-            <span class="cell-lbl">DoF</span>
-            <div class="cell-box val-green" id="dofA">-</div>
-          </div>
+        <div class="frame-header">
+          <div class="frame-badge" id="badgeA">A: 2/3型</div>
+          <div class="frame-size-info" id="sizeInfoA">9.59×5.39mm <span class="ic-tag">イメージサークル 11.0mm</span></div>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric-col"><span class="metric-lbl">水平</span><div class="metric-cell c-blue" id="aFovH">-</div></div>
+          <div class="metric-col"><span class="metric-lbl">垂直</span><div class="metric-cell c-blue" id="aFovV">-</div></div>
+          <div class="metric-col"><span class="metric-lbl">対角</span><div class="metric-cell c-blue" id="aFovD">-</div></div>
+          <div class="metric-col"><span class="metric-lbl">幅</span><div class="metric-cell c-red" id="aRangeW">-</div></div>
+          <div class="metric-col"><span class="metric-lbl">高</span><div class="metric-cell c-red" id="aRangeH">-</div></div>
+          <div class="metric-col"><span class="metric-lbl">DoF</span><div class="metric-cell c-green" id="aDof">-</div></div>
         </div>
       </div>
 
-      <!-- センサーB（オレンジ枠：比較ON時のみ） -->
       <div class="sensor-frame frame-b hidden" id="frameB">
-        <div class="frame-badge" id="badgeB">B: Super35</div>
-        <div class="cells-grid">
-          <div class="cell-wrap">
-            <span class="cell-lbl">水平</span>
-            <div class="cell-box val-b" id="fovHB">-</div>
-          </div>
-          <div class="cell-wrap">
-            <span class="cell-lbl">垂直</span>
-            <div class="cell-box val-b" id="fovVB">-</div>
-          </div>
-          <div class="cell-wrap">
-            <span class="cell-lbl">対角</span>
-            <div class="cell-box val-b" id="fovDB">-</div>
-          </div>
-          <div class="cell-wrap">
-            <span class="cell-lbl">幅</span>
-            <div class="cell-box val-red" id="rangeWB">-</div>
-          </div>
-          <div class="cell-wrap">
-            <span class="cell-lbl">高</span>
-            <div class="cell-box val-red" id="rangeHB">-</div>
-          </div>
-          <div class="cell-wrap">
-            <span class="cell-lbl">DoF</span>
-            <div class="cell-box val-green" id="dofB">-</div>
-          </div>
+        <div class="frame-header">
+          <div class="frame-badge" id="badgeB">B: Super 35mm</div>
+          <div class="frame-size-info" id="sizeInfoB">24.89×14.00mm <span class="ic-tag">イメージサークル 28.6mm</span></div>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric-col"><span class="metric-lbl">水平</span><div class="metric-cell c-orange" id="bFovH">-</div></div>
+          <div class="metric-col"><span class="metric-lbl">垂直</span><div class="metric-cell c-orange" id="bFovV">-</div></div>
+          <div class="metric-col"><span class="metric-lbl">対角</span><div class="metric-cell c-orange" id="bFovD">-</div></div>
+          <div class="metric-col"><span class="metric-lbl">幅</span><div class="metric-cell c-red" id="bRangeW">-</div></div>
+          <div class="metric-col"><span class="metric-lbl">高</span><div class="metric-cell c-red" id="bRangeH">-</div></div>
+          <div class="metric-col"><span class="metric-lbl">DoF</span><div class="metric-cell c-green" id="bDof">-</div></div>
         </div>
       </div>
     </section>
 
     <!-- 4. 下部固定コントロール・ドック -->
     <section class="control-dock">
-      <!-- PAN / TILT / 焦点距離 / IRIS -->
-      <div class="panel-card slider-touch-lock" id="sliderBlock">
-        <!-- PAN / TILT -->
+      <div class="slider-block" id="sliderBlock">
         <div class="pt-grid">
           <div class="pt-item">
-            <div class="pt-head"><span>PAN</span><span class="val" id="panVal">0.0°</span></div>
+            <div class="pt-head"><span>PAN</span><strong id="panVal">0.0°</strong></div>
             <input type="range" id="panAngle" min="-60" max="60" step="0.5" value="0">
           </div>
           <div class="pt-item">
-            <div class="pt-head"><span>TILT</span><span class="val" id="tiltVal">0.0°</span></div>
+            <div class="pt-head"><span>TILT</span><strong id="tiltVal">0.0°</strong></div>
             <input type="range" id="tiltAngle" min="-45" max="45" step="0.5" value="0">
           </div>
         </div>
 
-        <!-- 焦点距離 + レンズセレクター -->
-        <div class="lens-filter-row">
-          <div class="cat-seg" id="lensCatTabs">
-            <button type="button" class="cat-btn active" data-cat="manual">手動</button>
-            <button type="button" class="cat-btn" data-cat="放送">放送</button>
-            <button type="button" class="cat-btn" data-cat="シネマ">シネマ</button>
+        <!-- 焦点距離＋レンズセレクター＋アナモ倍率 -->
+        <div class="focal-section">
+          <div class="lens-filter-row">
+            <div class="lens-cat-tabs" id="lensCatTabs">
+              <button type="button" class="cat-btn active" data-cat="manual">手動</button>
+              <button type="button" class="cat-btn" data-cat="放送">放送</button>
+              <button type="button" class="cat-btn" data-cat="シネマ">シネマ</button>
+            </div>
+            <select id="makerSelect" class="mini-select hidden"></select>
+            <span id="manualHint" style="font-size:0.66rem; color:var(--muted); margin-left:auto;">4.3〜2000mm</span>
+            <select id="sqSelect" class="sq-select" title="アナモフィック デスクイーズ倍率">
+              <option value="1">球面 1.0x</option>
+              <option value="1.25">Anamorphic 1.25x</option>
+              <option value="1.33">Anamorphic 1.33x</option>
+              <option value="1.5">Anamorphic 1.5x</option>
+              <option value="1.6">Anamorphic 1.6x</option>
+              <option value="1.8">Anamorphic 1.8x</option>
+              <option value="2">Anamorphic 2.0x</option>
+            </select>
           </div>
-          <select id="makerSelect" class="hidden"></select>
-        </div>
 
-        <div class="lens-select-row hidden" id="lensSelectRow">
-          <select id="lensSelect"></select>
-          <button type="button" class="ext-btn" id="extBtn" disabled>2x EXT</button>
-        </div>
-
-        <div class="focal-main-row">
-          <div class="focal-input-box">
-            <input type="number" id="focalInput" step="0.1" min="1" max="3000" value="28.0">
-            <span>mm</span>
+          <div class="lens-model-row hidden" id="lensModelRow">
+            <select id="lensSelect" class="mini-select"></select>
+            <button type="button" class="ext-btn" id="extBtn" disabled>2x EXT</button>
           </div>
-          <div class="range-wrap">
-            <input type="range" id="zoomSlider" min="0" max="1000" step="1" value="300">
-            <div class="range-ends">
-              <span id="focalMinLbl">4.3mm</span>
-              <span id="focalMaxLbl">2000mm</span>
+
+          <div class="focal-control-row">
+            <div class="focal-input-box">
+              <input type="number" id="focalInput" step="0.1" min="1" max="4000" value="28.0">
+              <span>mm</span>
+            </div>
+            <div class="slider-col">
+              <input type="range" id="zoomSlider" min="0" max="1000" step="1" value="300">
+              <div class="range-ends">
+                <span id="focalMinLbl">4.3mm</span>
+                <span id="focalMaxLbl">2000mm</span>
+              </div>
             </div>
           </div>
+
+          <div class="chip-row" id="focalChips"></div>
         </div>
 
-        <div class="chip-row" id="focalChips"></div>
-
-        <!-- IRIS -->
-        <div class="pt-item" style="margin-top: 2px;">
-          <div class="pt-head">
-            <span>IRIS (F値)</span>
-            <span class="val" id="irisVal">F2.8</span>
+        <!-- IRIS (F値) -->
+        <div class="iris-section">
+          <div class="iris-line">
+            <span class="slider-lbl">IRIS (F値)</span>
+            <input type="range" id="irisSlider" class="iris-slider" min="0" max="1000" step="1" value="250">
+            <span class="slider-val" id="irisVal">F2.8</span>
           </div>
-          <input type="range" id="irisSlider" class="iris-slider" min="0" max="1000" step="1" value="250">
-        </div>
-        <div class="chip-row" id="irisChips">
-          <button type="button" class="chip iris-chip" data-n="1.4">1.4</button>
-          <button type="button" class="chip iris-chip" data-n="2.0">2.0</button>
-          <button type="button" class="chip iris-chip active" data-n="2.8">2.8</button>
-          <button type="button" class="chip iris-chip" data-n="4.0">4.0</button>
-          <button type="button" class="chip iris-chip" data-n="5.6">5.6</button>
-          <button type="button" class="chip iris-chip" data-n="8.0">8.0</button>
-          <button type="button" class="chip iris-chip" data-n="11">11</button>
+          <div class="chip-row" id="irisChips">
+            <button type="button" class="chip iris-chip" data-n="1.4">1.4</button>
+            <button type="button" class="chip iris-chip" data-n="2.0">2.0</button>
+            <button type="button" class="chip iris-chip active" data-n="2.8">2.8</button>
+            <button type="button" class="chip iris-chip" data-n="4.0">4.0</button>
+            <button type="button" class="chip iris-chip" data-n="5.6">5.6</button>
+            <button type="button" class="chip iris-chip" data-n="8.0">8.0</button>
+            <button type="button" class="chip iris-chip" data-n="11">11</button>
+            <button type="button" class="chip iris-chip" data-n="16">16</button>
+          </div>
         </div>
       </div>
 
-      <!-- センサー・被写体距離・モード別設定 -->
-      <div class="panel-card">
-        <div class="grid-3-std" id="mainParamRow">
-          <div class="field sensor-a">
-            <label for="sensorPresetA">センサーA</label>
-            <select id="sensorPresetA"></select>
+      <!-- カメラ・センサー選択カード＋被写体距離・身長＋モード別設定 -->
+      <div class="inputs-block">
+        <!-- センサーAカード（タップで専用ピッカー起動） -->
+        <button type="button" class="sensor-picker-btn" id="openPickerA">
+          <div class="sp-top">
+            <span class="sp-role">センサーA（カメラ / フォーマット）</span>
+            <span class="sp-change">一覧から変更 ▾</span>
           </div>
-          <div class="field sensor-b hidden" id="sensorBWrap">
-            <label for="sensorPresetB">比較センサーB</label>
-            <select id="sensorPresetB"></select>
+          <div class="sp-main">
+            <span class="sp-name" id="pickNameA">汎用・放送用 / 2/3型 放送用</span>
           </div>
-          <div class="field" id="distFieldWrap">
-            <label for="distance">被写体距離(m)</label>
-            <input type="number" id="distance" step="0.1" min="0.2" max="500" value="5.0">
-          </div>
-          <div class="field">
-            <label for="subjectHeight">身長(m)</label>
-            <input type="number" id="subjectHeight" step="0.05" min="0.2" max="5" value="1.7">
-          </div>
-        </div>
+          <div class="sp-specs" id="pickSpecsA"></div>
+        </button>
 
-        <!-- カスタムセンサー入力（Aがcustom時） -->
+        <!-- カスタムセンサーA手入力 -->
         <div class="grid-2 hidden" id="customSensorA">
           <div class="field"><label>センサーA 幅 (mm)</label><input type="number" id="sensorWA" step="0.01" min="1" value="9.59"></div>
           <div class="field"><label>センサーA 高さ (mm)</label><input type="number" id="sensorHA" step="0.01" min="1" value="5.39"></div>
+        </div>
+
+        <!-- 比較センサーBカード -->
+        <button type="button" class="sensor-picker-btn sensor-b hidden" id="openPickerB">
+          <div class="sp-top">
+            <span class="sp-role">比較センサーB（カメラ / フォーマット）</span>
+            <span class="sp-change">一覧から変更 ▾</span>
+          </div>
+          <div class="sp-main">
+            <span class="sp-name" id="pickNameB">汎用・放送用 / Super 35mm</span>
+          </div>
+          <div class="sp-specs" id="pickSpecsB"></div>
+        </button>
+
+        <!-- 標準モード時：被写体距離・身長 -->
+        <div class="grid-2" id="stdDistRow">
+          <div class="field">
+            <label for="distance">被写体距離 (m)</label>
+            <input type="number" id="distance" step="0.1" min="0.2" max="500" value="5.0">
+          </div>
+          <div class="field">
+            <label for="subjectHeight">身長 (m)</label>
+            <input type="number" id="subjectHeight" step="0.05" min="0.2" max="5" value="1.7">
+          </div>
         </div>
 
         <!-- モード2：カスタム空間 -->
@@ -855,7 +1234,6 @@
           <div class="loc-note" id="locDesc"></div>
         </div>
 
-        <!-- リセット -->
         <div class="reset-row">
           <button type="button" class="reset-btn" id="resetPTBtn">PAN/TILT リセット</button>
           <button type="button" class="reset-btn" id="resetViewBtn">3D視点リセット</button>
@@ -864,20 +1242,192 @@
     </section>
   </div>
 
+  <!-- 専用センサー選択モーダル（縦列揃えテーブル） -->
+  <div class="modal-backdrop hidden" id="sensorModal">
+    <div class="modal-sheet" id="modalSheet">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitle">センサーA を選択</div>
+        <button type="button" class="modal-close" id="modalCloseBtn">閉じる</button>
+      </div>
+      <div class="cam-tab-bar" id="modalCamTabs"></div>
+      <div class="sensor-table-head">
+        <span>フォーマット</span>
+        <span>解像度</span>
+        <span>センサーサイズ<br>(mm)</span>
+        <span>イメージ<br>サークル</span>
+      </div>
+      <div class="sensor-list-body" id="modalSensorList"></div>
+    </div>
+  </div>
+
   <script>
-    // センサープリセット（デフォルト：A=2/3型, B=Super35）
-    const SENSORS = [
-      { id: '2_3', short: '2/3型', label: '2/3型 放送用 (9.59×5.39)', w: 9.59, h: 5.39 },
-      { id: '1inch', short: '1型', label: '1型 ハンディ (13.20×7.43)', w: 13.20, h: 7.43 },
-      { id: 'mft', short: 'MFT', label: 'MFT (17.30×9.73)', w: 17.30, h: 9.73 },
-      { id: 's35', short: 'Super35', label: 'Super 35mm (24.89×14.00)', w: 24.89, h: 14.00 },
-      { id: 'a35', short: 'ALEXA35', label: 'ALEXA 35 OG (27.99×19.22)', w: 27.99, h: 19.22 },
-      { id: 'ff169', short: 'FF 16:9', label: 'Full Frame 16:9 (35.90×20.20)', w: 35.90, h: 20.20 },
-      { id: 'ff32', short: 'FF 3:2', label: 'Full Frame 3:2 (36.00×24.00)', w: 36.00, h: 24.00 },
-      { id: 'lf', short: 'Mini LF', label: 'Mini LF OG (36.70×25.54)', w: 36.70, h: 25.54 },
-      { id: 'vv', short: '8K VV', label: 'V-RAPTOR VV (40.96×21.60)', w: 40.96, h: 21.60 },
-      { id: 'custom', short: 'カスタム', label: 'カスタム（手動入力）', w: 9.59, h: 5.39 }
+    // 全6機種＋汎用・放送用の完全データ（解像度・イメージサークル・アナモ倍率含む）
+    const FALLBACK_CAMERAS = [
+      // 汎用・放送用
+      { cam: '汎用・放送用', mode: '2/3型 放送用', res: '3840×2160', w: 9.59, h: 5.39, sq: 1.0 },
+      { cam: '汎用・放送用', mode: '1型 放送・ハンディ', res: '3840×2160', w: 13.20, h: 7.43, sq: 1.0 },
+      { cam: '汎用・放送用', mode: 'Micro Four Thirds', res: '4096×2160', w: 17.30, h: 9.73, sq: 1.0 },
+      { cam: '汎用・放送用', mode: 'Super 35mm', res: '4096×2304', w: 24.89, h: 14.00, sq: 1.0 },
+      { cam: '汎用・放送用', mode: 'ANSI Super35 16:9', res: '3840×2160', w: 24.00, h: 13.50, sq: 1.0 },
+      { cam: '汎用・放送用', mode: 'Full Frame 16:9', res: '3840×2160', w: 35.90, h: 20.20, sq: 1.0 },
+      { cam: '汎用・放送用', mode: 'Full Frame 3:2', res: '6000×4000', w: 36.00, h: 24.00, sq: 1.0 },
+      { cam: '汎用・放送用', mode: 'カスタム（手動入力）', res: '-', w: 9.59, h: 5.39, sq: 1.0, custom: true },
+
+      // ARRI ALEXA LF / Mini LF
+      { cam: 'ARRI ALEXA LF / Mini LF', mode: 'LF OpenGate 4.5K', res: '4448×3096', w: 36.70, h: 25.54, sq: 1.0 },
+      { cam: 'ARRI ALEXA LF / Mini LF', mode: 'LF 16:9 (UHD/2K/HD)', res: '3840×2160', w: 31.68, h: 17.82, sq: 1.0 },
+      { cam: 'ARRI ALEXA LF / Mini LF', mode: 'LF 2.39:1 Scope 4.5K', res: '4448×1856', w: 36.70, h: 15.31, sq: 1.0 },
+
+      // ARRI ALEXA 35
+      { cam: 'ARRI ALEXA 35', mode: '4.6K 3:2 OpenGate', res: '4608×3164', w: 27.99, h: 19.22, sq: 1.0 },
+      { cam: 'ARRI ALEXA 35', mode: '4.6K 16:9', res: '4608×2592', w: 27.99, h: 15.75, sq: 1.0 },
+      { cam: 'ARRI ALEXA 35', mode: '4K 16:9', res: '4096×2304', w: 24.88, h: 14.00, sq: 1.0 },
+      { cam: 'ARRI ALEXA 35', mode: '4K 2:1', res: '4096×2048', w: 24.88, h: 12.44, sq: 1.0 },
+      { cam: 'ARRI ALEXA 35', mode: '3.3K 6:5', res: '3328×2790', w: 20.22, h: 16.95, sq: 1.0 },
+      { cam: 'ARRI ALEXA 35', mode: '3.3K 6:5 Anamorphic 2x', res: '3328×2790', w: 20.22, h: 16.95, sq: 2.0 },
+      { cam: 'ARRI ALEXA 35', mode: '3K 1:1', res: '3072×3072', w: 18.66, h: 18.66, sq: 1.0 },
+      { cam: 'ARRI ALEXA 35', mode: '3K 1:1 Anamorphic 2x', res: '3072×3072', w: 18.66, h: 18.66, sq: 2.0 },
+      { cam: 'ARRI ALEXA 35', mode: '2.7K 8:9 Anamorphic 2x', res: '2743×3086', w: 16.66, h: 18.75, sq: 2.0 },
+      { cam: 'ARRI ALEXA 35', mode: '2K 16:9 S16', res: '2048×1152', w: 12.44, h: 7.00, sq: 1.0 },
+
+      // ARRI ALEXA MINI
+      { cam: 'ARRI ALEXA MINI', mode: '3.4K OpenGate', res: '3424×2202', w: 28.25, h: 18.17, sq: 1.0 },
+      { cam: 'ARRI ALEXA MINI', mode: '3.2K / 4K UHD 16:9', res: '3200×1800', w: 26.40, h: 14.85, sq: 1.0 },
+      { cam: 'ARRI ALEXA MINI', mode: '2.8K / FullHD 16:9', res: '2880×1620', w: 23.76, h: 13.37, sq: 1.0 },
+      { cam: 'ARRI ALEXA MINI', mode: '2K 16:9', res: '2048×1152', w: 23.65, h: 13.31, sq: 1.0 },
+      { cam: 'ARRI ALEXA MINI', mode: '2.8K 4:3', res: '2880×2160', w: 23.76, h: 17.82, sq: 1.0 },
+      { cam: 'ARRI ALEXA MINI', mode: '2K Anamorphic 2x', res: '2560×2145', w: 21.12, h: 17.70, sq: 2.0 },
+      { cam: 'ARRI ALEXA MINI', mode: 'HD Anamorphic 2x', res: '1920×2160', w: 15.84, h: 17.82, sq: 2.0 },
+      { cam: 'ARRI ALEXA MINI', mode: 'Super16 HD', res: '1920×1080', w: 13.20, h: 7.43, sq: 1.0 },
+
+      // SONY VENICE 2 8K
+      { cam: 'SONY VENICE 2 8K', mode: '8.6K 3:2', res: '8640×5760', w: 35.90, h: 24.00, sq: 1.0 },
+      { cam: 'SONY VENICE 2 8K', mode: '8.2K 17:9', res: '8192×4320', w: 34.10, h: 18.00, sq: 1.0 },
+      { cam: 'SONY VENICE 2 8K', mode: '7.6K 16:9', res: '7680×4320', w: 32.00, h: 18.00, sq: 1.0 },
+      { cam: 'SONY VENICE 2 8K', mode: '5.8K 6:5', res: '5792×4854', w: 24.10, h: 20.20, sq: 1.0 },
+      { cam: 'SONY VENICE 2 8K', mode: '5.8K 17:9', res: '5792×3056', w: 24.10, h: 12.70, sq: 1.0 },
+      { cam: 'SONY VENICE 2 8K', mode: '5.4K 16:9', res: '5434×3056', w: 22.60, h: 12.70, sq: 1.0 },
+
+      // SONY VENICE 2 6K
+      { cam: 'SONY VENICE 2 6K', mode: '6K 3:2', res: '6048×4032', w: 35.90, h: 24.00, sq: 1.0 },
+      { cam: 'SONY VENICE 2 6K', mode: '6K 1.85:1', res: '6054×3272', w: 36.00, h: 19.40, sq: 1.0 },
+      { cam: 'SONY VENICE 2 6K', mode: '6K 17:9', res: '6054×3192', w: 36.00, h: 19.00, sq: 1.0 },
+      { cam: 'SONY VENICE 2 6K', mode: '6K 2.39:1', res: '6048×2534', w: 35.90, h: 15.00, sq: 1.0 },
+      { cam: 'SONY VENICE 2 6K', mode: '5.7K 16:9', res: '5674×3192', w: 33.70, h: 19.00, sq: 1.0 },
+      { cam: 'SONY VENICE 2 6K', mode: '4K 6:5', res: '4096×3432', w: 24.30, h: 20.40, sq: 1.0 },
+      { cam: 'SONY VENICE 2 6K', mode: '4K 4:3', res: '4096×3024', w: 24.30, h: 18.00, sq: 1.0 },
+      { cam: 'SONY VENICE 2 6K', mode: '4K 17:9', res: '4096×2160', w: 24.30, h: 12.80, sq: 1.0 },
+      { cam: 'SONY VENICE 2 6K', mode: '4K 2.39:1', res: '4096×1716', w: 24.30, h: 10.20, sq: 1.0 },
+      { cam: 'SONY VENICE 2 6K', mode: '3.8K 16:9', res: '3840×2160', w: 22.80, h: 12.80, sq: 1.0 },
+
+      // RED V-RAPTOR [X] 8K VV (全モード完全収録)
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '8K 17:9', res: '8192×4320', w: 40.96, h: 21.60, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '8K 2:1', res: '8192×4096', w: 40.96, h: 20.48, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '8K 2.4:1', res: '8192×3456', w: 40.96, h: 17.28, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '8K 16:9', res: '7680×4320', w: 38.40, h: 21.60, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '8K 1:1', res: '4320×4320', w: 21.60, h: 21.60, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '7K 17:9', res: '7168×3780', w: 35.84, h: 18.90, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '7K 2:1', res: '7168×3584', w: 35.84, h: 17.92, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '7K 2.4:1', res: '7168×3002', w: 35.84, h: 15.01, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '7K 16:9', res: '6720×3780', w: 33.60, h: 18.90, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '7K 1:1', res: '3780×3780', w: 18.90, h: 18.90, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '6K 17:9', res: '6144×3240', w: 30.72, h: 16.20, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '6K 2:1', res: '6144×3072', w: 30.72, h: 15.36, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '6K 2.4:1', res: '6144×2592', w: 30.72, h: 12.87, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '6K 16:9', res: '5760×3240', w: 28.80, h: 16.20, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '6K 1:1', res: '3240×3240', w: 16.20, h: 16.20, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '5K 17:9', res: '5120×2700', w: 25.60, h: 13.50, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '5K 2:1', res: '5120×2560', w: 25.60, h: 12.80, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '5K 2.4:1', res: '5120×2160', w: 25.60, h: 10.80, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '5K 16:9', res: '4800×2700', w: 24.00, h: 13.50, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '5K 1:1', res: '2700×2700', w: 13.50, h: 13.50, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '4K 17:9', res: '4096×2160', w: 20.48, h: 10.80, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '4K 2:1', res: '4096×2048', w: 20.48, h: 10.24, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '4K 2.4:1', res: '4096×1728', w: 20.48, h: 8.64, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '4K 16:9', res: '3840×2160', w: 19.20, h: 10.80, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '4K 1:1', res: '2160×2160', w: 10.80, h: 10.80, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '4K 8:1', res: '4096×492', w: 20.48, h: 2.46, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '3K 17:9', res: '3072×1620', w: 15.36, h: 8.10, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '3K 2:1', res: '3072×1536', w: 15.36, h: 7.68, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '3K 2.4:1', res: '3072×1296', w: 15.36, h: 6.48, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '3K 16:9', res: '2880×1620', w: 14.40, h: 8.10, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '3K 1:1', res: '1620×1620', w: 8.10, h: 8.10, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '2K 17:9', res: '2048×1080', w: 10.24, h: 5.40, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '2K 2:1', res: '2048×1024', w: 10.24, h: 5.12, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '2K 2.4:1', res: '2048×852', w: 10.24, h: 4.26, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '2K 16:9', res: '1920×1080', w: 9.60, h: 5.40, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '2K 1:1', res: '1080×1080', w: 5.40, h: 5.40, sq: 1.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '8K 4:3 Anamorphic 2x', res: '5760×4320', w: 28.80, h: 21.60, sq: 2.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '8K 6:5 Anamorphic 2x', res: '5184×4320', w: 25.92, h: 21.60, sq: 2.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '8K 1:1 Anamorphic 2x', res: '4320×4320', w: 21.60, h: 21.60, sq: 2.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '7K 4:3 Anamorphic 2x', res: '5040×3780', w: 25.20, h: 18.90, sq: 2.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '7K 6:5 Anamorphic 2x', res: '4536×3780', w: 22.68, h: 18.90, sq: 2.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '7K 1:1 Anamorphic 2x', res: '3780×3780', w: 18.90, h: 18.90, sq: 2.0 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '8K 3:2 Anamorphic 1.8x', res: '6480×4320', w: 32.40, h: 21.60, sq: 1.8 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '8K 4:3 Anamorphic 1.8x', res: '5758×4320', w: 28.80, h: 21.60, sq: 1.8 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '7K 3:2 Anamorphic 1.8x', res: '5670×3780', w: 28.35, h: 18.90, sq: 1.8 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '7K 4:3 Anamorphic 1.8x', res: '5040×3780', w: 25.20, h: 18.90, sq: 1.8 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '8K 3:2 Anamorphic 1.6x', res: '6480×4320', w: 32.40, h: 21.60, sq: 1.6 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '7K 3:2 Anamorphic 1.6x', res: '5670×3780', w: 28.35, h: 18.90, sq: 1.6 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '8K 16:9 Anamorphic 1.5x', res: '7680×4320', w: 38.40, h: 21.60, sq: 1.5 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '6K 16:9 Anamorphic 1.5x', res: '5760×3240', w: 28.80, h: 16.20, sq: 1.5 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '8K 17:9 Anamorphic 1.33x', res: '8192×4320', w: 40.96, h: 21.60, sq: 1.33 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '8K 16:9 Anamorphic 1.33x', res: '7680×4320', w: 38.40, h: 21.60, sq: 1.33 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '6K 17:9 Anamorphic 1.33x', res: '6144×3240', w: 30.72, h: 16.20, sq: 1.33 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '6K 16:9 Anamorphic 1.33x', res: '5760×3240', w: 28.80, h: 16.20, sq: 1.33 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '8K 17:9 Anamorphic 1.25x', res: '8192×4320', w: 40.96, h: 21.60, sq: 1.25 },
+      { cam: 'RED V-RAPTOR [X] 8K VV', mode: '6K 17:9 Anamorphic 1.25x', res: '6144×3240', w: 30.72, h: 16.20, sq: 1.25 }
     ];
+
+    const FALLBACK_LENSES = [
+      { cat: '放送', maker: 'FUJINON', model: 'HA13x4.5', min: 4.5, max: 59, fMin: 1.8, ext: true, sq: 1.0 },
+      { cat: '放送', maker: 'FUJINON', model: 'HA14x4.5', min: 4.5, max: 63, fMin: 1.8, ext: true, sq: 1.0 },
+      { cat: '放送', maker: 'FUJINON', model: 'HA23x7.6', min: 7.6, max: 175, fMin: 1.8, ext: true, sq: 1.0 },
+      { cat: '放送', maker: 'FUJINON', model: 'UA13x4.5', min: 4.5, max: 59, fMin: 1.8, ext: true, sq: 1.0 },
+      { cat: '放送', maker: 'FUJINON', model: 'UA14x4.5', min: 4.5, max: 63, fMin: 1.8, ext: true, sq: 1.0 },
+      { cat: '放送', maker: 'FUJINON', model: 'UA18x5.5', min: 5.5, max: 100, fMin: 1.8, ext: true, sq: 1.0 },
+      { cat: '放送', maker: 'FUJINON', model: 'UA22x8', min: 8.0, max: 176, fMin: 1.8, ext: true, sq: 1.0 },
+      { cat: '放送', maker: 'FUJINON', model: 'UA24x7.8', min: 7.8, max: 187, fMin: 1.8, ext: true, sq: 1.0 },
+      { cat: '放送', maker: 'FUJINON', model: 'UA46x9.5', min: 9.5, max: 437, fMin: 2.0, ext: true, sq: 1.0 },
+      { cat: '放送', maker: 'FUJINON', model: 'UA107x8.4', min: 8.4, max: 900, fMin: 1.7, ext: true, sq: 1.0 },
+      { cat: '放送', maker: 'FUJINON', model: 'UA125x8', min: 8.0, max: 1000, fMin: 1.7, ext: true, sq: 1.0 },
+      { cat: '放送', maker: 'Canon', model: 'CJ12ex4.3B', min: 4.3, max: 52, fMin: 1.8, ext: true, sq: 1.0 },
+      { cat: '放送', maker: 'Canon', model: 'CJ15ex4.3B', min: 4.3, max: 65, fMin: 1.8, ext: true, sq: 1.0 },
+      { cat: '放送', maker: 'Canon', model: 'CJ18ex7.6B', min: 7.6, max: 137, fMin: 1.8, ext: true, sq: 1.0 },
+      { cat: '放送', maker: 'Canon', model: 'CJ20ex7.8B', min: 7.8, max: 156, fMin: 1.8, ext: true, sq: 1.0 },
+      { cat: '放送', maker: 'Canon', model: 'CJ25ex7.6B', min: 7.6, max: 190, fMin: 1.8, ext: true, sq: 1.0 },
+      { cat: '放送', maker: 'Canon', model: 'CJ45ex9.7B', min: 9.7, max: 437, fMin: 1.9, ext: true, sq: 1.0 },
+      { cat: '放送', maker: 'Canon', model: 'HJ11ex4.7B', min: 4.7, max: 52, fMin: 1.9, ext: true, sq: 1.0 },
+      { cat: '放送', maker: 'Canon', model: 'HJ14ex4.3B', min: 4.3, max: 60, fMin: 1.8, ext: true, sq: 1.0 },
+      { cat: '放送', maker: 'Canon', model: 'HJ22ex7.6B', min: 7.6, max: 168, fMin: 1.8, ext: true, sq: 1.0 },
+      { cat: '放送', maker: 'Canon', model: 'HJ24ex7.5B', min: 7.5, max: 180, fMin: 1.8, ext: true, sq: 1.0 },
+      { cat: '放送', maker: 'Canon', model: 'XJ27x6.5B', min: 6.5, max: 180, fMin: 1.5, ext: true, sq: 1.0 },
+      { cat: '放送', maker: 'Canon', model: 'UJ90x9B', min: 9.0, max: 810, fMin: 1.7, ext: true, sq: 1.0 },
+      { cat: '放送', maker: 'Canon', model: 'UJ122x8.2B', min: 8.2, max: 1000, fMin: 1.7, ext: true, sq: 1.0 },
+      { cat: 'シネマ', maker: 'FUJINON', model: 'Premista 19-45mm', min: 19, max: 45, fMin: 2.9, ext: false, sq: 1.0 },
+      { cat: 'シネマ', maker: 'FUJINON', model: 'Premista 28-100mm', min: 28, max: 100, fMin: 2.9, ext: false, sq: 1.0 },
+      { cat: 'シネマ', maker: 'FUJINON', model: 'Premista 80-250mm', min: 80, max: 250, fMin: 2.9, ext: false, sq: 1.0 },
+      { cat: 'シネマ', maker: 'FUJINON', model: 'Cabrio 19-90mm', min: 19, max: 90, fMin: 2.9, ext: false, sq: 1.0 },
+      { cat: 'シネマ', maker: 'FUJINON', model: 'Cabrio 85-300mm', min: 85, max: 300, fMin: 2.9, ext: false, sq: 1.0 },
+      { cat: 'シネマ', maker: 'Canon', model: 'CN-E 14.5-60mm', min: 14.5, max: 60, fMin: 2.6, ext: false, sq: 1.0 },
+      { cat: 'シネマ', maker: 'Canon', model: 'CN-E 30-300mm', min: 30, max: 300, fMin: 2.95, ext: false, sq: 1.0 },
+      { cat: 'シネマ', maker: 'Canon', model: 'Flex Zoom 20-50mm', min: 20, max: 50, fMin: 2.4, ext: false, sq: 1.0 },
+      { cat: 'シネマ', maker: 'Canon', model: 'Flex Zoom 45-135mm', min: 45, max: 135, fMin: 2.4, ext: false, sq: 1.0 },
+      { cat: 'シネマ', maker: 'Angenieux', model: 'Optimo 15-40mm', min: 15, max: 40, fMin: 2.6, ext: false, sq: 1.0 },
+      { cat: 'シネマ', maker: 'Angenieux', model: 'Optimo 24-290mm', min: 24, max: 290, fMin: 2.8, ext: false, sq: 1.0 },
+      { cat: 'シネマ', maker: 'Angenieux', model: 'EZ-1 30-90mm', min: 30, max: 90, fMin: 2.0, ext: false, sq: 1.0 },
+      { cat: 'シネマ', maker: 'Angenieux', model: 'EZ-2 15-40mm', min: 15, max: 40, fMin: 2.0, ext: false, sq: 1.0 },
+      { cat: 'シネマ', maker: 'ARRI', model: 'Signature Zoom 16-32mm', min: 16, max: 32, fMin: 2.8, ext: false, sq: 1.0 },
+      { cat: 'シネマ', maker: 'ARRI', model: 'Signature Zoom 24-75mm', min: 24, max: 75, fMin: 2.8, ext: false, sq: 1.0 },
+      { cat: 'シネマ', maker: 'ARRI', model: 'Signature Zoom 45-135mm', min: 45, max: 135, fMin: 2.8, ext: false, sq: 1.0 },
+      { cat: 'シネマ', maker: 'ARRI', model: 'Signature Zoom 65-300mm', min: 65, max: 300, fMin: 2.8, ext: false, sq: 1.0 },
+      { cat: 'シネマ', maker: 'SONY', model: 'FE C 16-35mm T3.1', min: 16, max: 35, fMin: 3.1, ext: false, sq: 1.0 },
+      { cat: 'シネマ', maker: 'SONY', model: 'FE 24-70mm GM II', min: 24, max: 70, fMin: 2.8, ext: false, sq: 1.0 },
+      { cat: 'シネマ', maker: 'SONY', model: 'FE 70-200mm GM II', min: 70, max: 200, fMin: 2.8, ext: false, sq: 1.0 }
+    ];
+
+    let CAMERA_DB = [...FALLBACK_CAMERAS];
+    let LENS_DB = [...FALLBACK_LENSES];
 
     const LOCATIONS = {
       shibuya: {
@@ -915,32 +1465,37 @@
     const finderSvg = document.getElementById('finderSvg');
     const view3dMeta = document.getElementById('view3dMeta');
     const vfMeta = document.getElementById('vfMeta');
+    const toggle3dLabelsBtn = document.getElementById('toggle3dLabelsBtn');
 
     const badgeA = document.getElementById('badgeA');
-    const fovHA = document.getElementById('fovHA');
-    const fovVA = document.getElementById('fovVA');
-    const fovDA = document.getElementById('fovDA');
-    const rangeWA = document.getElementById('rangeWA');
-    const rangeHA = document.getElementById('rangeHA');
-    const dofA = document.getElementById('dofA');
+    const sizeInfoA = document.getElementById('sizeInfoA');
+    const aFovH = document.getElementById('aFovH');
+    const aFovV = document.getElementById('aFovV');
+    const aFovD = document.getElementById('aFovD');
+    const aRangeW = document.getElementById('aRangeW');
+    const aRangeH = document.getElementById('aRangeH');
+    const aDof = document.getElementById('aDof');
 
     const frameB = document.getElementById('frameB');
     const badgeB = document.getElementById('badgeB');
-    const fovHB = document.getElementById('fovHB');
-    const fovVB = document.getElementById('fovVB');
-    const fovDB = document.getElementById('fovDB');
-    const rangeWB = document.getElementById('rangeWB');
-    const rangeHB = document.getElementById('rangeHB');
-    const dofB = document.getElementById('dofB');
+    const sizeInfoB = document.getElementById('sizeInfoB');
+    const bFovH = document.getElementById('bFovH');
+    const bFovV = document.getElementById('bFovV');
+    const bFovD = document.getElementById('bFovD');
+    const bRangeW = document.getElementById('bRangeW');
+    const bRangeH = document.getElementById('bRangeH');
+    const bDof = document.getElementById('bDof');
 
     const panEl = document.getElementById('panAngle');
     const tiltEl = document.getElementById('tiltAngle');
     const panValEl = document.getElementById('panVal');
     const tiltValEl = document.getElementById('tiltVal');
 
-    const lensCatTabs = document.querySelectorAll('#lensCatTabs .cat-btn');
+    const lensCatBtns = document.querySelectorAll('#lensCatTabs .cat-btn');
     const makerSelect = document.getElementById('makerSelect');
-    const lensSelectRow = document.getElementById('lensSelectRow');
+    const manualHint = document.getElementById('manualHint');
+    const sqSelect = document.getElementById('sqSelect');
+    const lensModelRow = document.getElementById('lensModelRow');
     const lensSelect = document.getElementById('lensSelect');
     const extBtn = document.getElementById('extBtn');
 
@@ -948,21 +1503,31 @@
     const zoomSlider = document.getElementById('zoomSlider');
     const focalMinLbl = document.getElementById('focalMinLbl');
     const focalMaxLbl = document.getElementById('focalMaxLbl');
-    const focalChipsWrap = document.getElementById('focalChips');
+    const focalChipsEl = document.getElementById('focalChips');
 
     const irisSlider = document.getElementById('irisSlider');
     const irisValEl = document.getElementById('irisVal');
     const irisChips = document.querySelectorAll('#irisChips .chip');
 
-    const mainParamRow = document.getElementById('mainParamRow');
-    const sensorPresetA = document.getElementById('sensorPresetA');
-    const sensorPresetB = document.getElementById('sensorPresetB');
-    const sensorBWrap = document.getElementById('sensorBWrap');
-    const distFieldWrap = document.getElementById('distFieldWrap');
+    const openPickerA = document.getElementById('openPickerA');
+    const pickNameA = document.getElementById('pickNameA');
+    const pickSpecsA = document.getElementById('pickSpecsA');
     const customSensorA = document.getElementById('customSensorA');
     const sensorWA = document.getElementById('sensorWA');
     const sensorHA = document.getElementById('sensorHA');
 
+    const openPickerB = document.getElementById('openPickerB');
+    const pickNameB = document.getElementById('pickNameB');
+    const pickSpecsB = document.getElementById('pickSpecsB');
+
+    const sensorModal = document.getElementById('sensorModal');
+    const modalSheet = document.getElementById('modalSheet');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalCloseBtn = document.getElementById('modalCloseBtn');
+    const modalCamTabs = document.getElementById('modalCamTabs');
+    const modalSensorList = document.getElementById('modalSensorList');
+
+    const stdDistRow = document.getElementById('stdDistRow');
     const distEl = document.getElementById('distance');
     const subHEl = document.getElementById('subjectHeight');
     const panelRoom = document.getElementById('panelRoom');
@@ -987,266 +1552,336 @@
     let currentView = 'both';
     let currentMode = 'standard';
     let compareOn = false;
+    let show3dLabels = true;
 
-    let lensDB = [];
-    let currentCat = 'manual';
+    let selectedA = CAMERA_DB[0]; // 2/3型 放送用
+    let selectedB = CAMERA_DB[3]; // Super 35mm
+    let modalTarget = 'A';
+    let modalActiveCam = '汎用・放送用';
+
+    let currentLensCat = 'manual';
     let activeLens = null;
     let extOn = false;
+    let squeezeFactor = 1.0;
 
-    let fMin = 4.3, fMax = 2000;
-    let nMin = 1.4, nMax = 22;
+    const MANUAL_F_MIN = 4.3, MANUAL_F_MAX = 2000;
+    const MANUAL_PRESETS = [4.3, 8, 14, 35, 50, 85, 200, 1000];
+    let fMinCur = MANUAL_F_MIN, fMaxCur = MANUAL_F_MAX;
+    let nMinCur = 1.4;
+    const N_MAX = 22;
+
     let focalLength = 28.0;
     let fNumber = 2.8;
 
-    const MANUAL_FOCAL_PRESETS = [4.3, 8, 14, 35, 50, 85, 200, 1000];
-
-    const DEFAULT_YAW = 32;
-    const DEFAULT_PITCH = 22;
-    let viewYawDeg = DEFAULT_YAW;
-    let viewPitchDeg = DEFAULT_PITCH;
+    const DEFAULT_YAW = 32, DEFAULT_PITCH = 22;
+    let viewYawDeg = DEFAULT_YAW, viewPitchDeg = DEFAULT_PITCH;
     let latestScene = null;
 
-    // 対数スライダー変換
+    // 外部 cameras.md 読み込み（解像度列あり・なし両対応）
+    async function loadExternalCameras() {
+      try {
+        const res = await fetch('./cameras.md', { cache: 'no-cache' });
+        if (!res.ok) return;
+        const text = await res.text();
+        const parsed = [];
+        text.split(/\r?\n/).forEach(line => {
+          const t = line.trim();
+          if (!t.startsWith('|')) return;
+          const cols = t.split('|').slice(1, -1).map(c => c.trim().replace(/\\(\[|\])/g, '$1'));
+          if (cols.length < 4) return;
+          if (cols[0].includes('カメラ') || cols[0].startsWith(':--') || cols[0].startsWith('---')) return;
+
+          // 列形式を自動判定（解像度列がある7列形式 vs 6列形式）
+          let cam = cols[0];
+          let mode = cols[1].replace(/\(\s*(?:Ana|アナモ|Anamorphic)\s*\)/ig, 'Anamorphic').replace(/\bAna\b/g, 'Anamorphic').replace(/アナモ/g, 'Anamorphic');
+          let resStr = '-';
+          let w, h, sq = 1.0;
+
+          if (cols.length >= 6 && (/[×x]/i.test(cols[2]) || cols[2] === '-')) {
+            // | カメラ | フォーマット | 解像度 | 幅 | 高さ | イメージサークル | 倍率 |
+            resStr = cols[2];
+            w = parseFloat(cols[3]);
+            h = parseFloat(cols[4]);
+            const sqCol = cols[6] || cols[5] || '';
+            const m = sqCol.match(/([0-9.]+)/);
+            if (m && parseFloat(m[1]) >= 1.1 && parseFloat(m[1]) <= 2.5) sq = parseFloat(m[1]);
+          } else {
+            // | カメラ | モード | 幅 | 高さ | IC | 倍率 |
+            w = parseFloat(cols[2]);
+            h = parseFloat(cols[3]);
+            const sqCol = cols[5] || cols[4] || '';
+            const m = sqCol.match(/([0-9.]+)/);
+            if (m && parseFloat(m[1]) >= 1.1 && parseFloat(m[1]) <= 2.5) sq = parseFloat(m[1]);
+          }
+
+          if (!(w > 0 && h > 0)) return;
+          parsed.push({ cam, mode, res: resStr, w, h, sq, custom: mode.includes('カスタム') });
+        });
+
+        if (parsed.length > 0) {
+          if (!parsed.some(c => c.custom)) {
+            parsed.push({ cam: '汎用・放送用', mode: 'カスタム（手動入力）', res: '-', w: 9.59, h: 5.39, sq: 1.0, custom: true });
+          }
+          CAMERA_DB = parsed;
+          selectedA = CAMERA_DB.find(c => c.mode.includes('2/3型')) || CAMERA_DB[0];
+          selectedB = CAMERA_DB.find(c => c.mode.includes('Super 35')) || CAMERA_DB[3] || CAMERA_DB[0];
+          updatePickerCards();
+          calculate();
+        }
+      } catch (e) {}
+    }
+
+    async function loadExternalLenses() {
+      try {
+        const res = await fetch('./lenses.md', { cache: 'no-cache' });
+        if (!res.ok) return;
+        const text = await res.text();
+        const parsed = [];
+        text.split(/\r?\n/).forEach(line => {
+          const t = line.trim();
+          if (!t.startsWith('|')) return;
+          const cols = t.split('|').slice(1, -1).map(c => c.trim());
+          if (cols.length < 7) return;
+          if (cols[0] === 'カテゴリ' || cols[0].startsWith(':--') || cols[0].startsWith('---')) return;
+          const min = parseFloat(cols[3]);
+          const max = parseFloat(cols[4]);
+          const fMin = parseFloat(cols[5]);
+          if (!(min > 0 && max >= min && fMin > 0)) return;
+          const sqCol = cols[7] || '';
+          const sqMatch = sqCol.match(/([0-9.]+)\s*x/i);
+          parsed.push({
+            cat: cols[0], maker: cols[1], model: cols[2],
+            min, max, fMin,
+            ext: /2x/i.test(cols[6]),
+            sq: sqMatch ? parseFloat(sqMatch[1]) : 1.0
+          });
+        });
+        if (parsed.length > 0) {
+          LENS_DB = parsed;
+          if (currentLensCat !== 'manual') populateMakers();
+        }
+      } catch (e) {}
+    }
+
+    // === 専用センサー選択モーダル制御 ===
+    function openSensorModal(target) {
+      modalTarget = target;
+      const current = target === 'A' ? selectedA : selectedB;
+      modalActiveCam = current.cam;
+      modalTitle.textContent = target === 'A' ? 'センサーA を選択' : '比較センサーB を選択';
+      modalSheet.classList.toggle('mode-b', target === 'B');
+      renderModalCamTabs();
+      renderModalSensorList();
+      sensorModal.classList.remove('hidden');
+    }
+
+    function closeSensorModal() {
+      sensorModal.classList.add('hidden');
+    }
+
+    function renderModalCamTabs() {
+      const cams = [...new Set(CAMERA_DB.map(c => c.cam))];
+      modalCamTabs.innerHTML = '';
+      cams.forEach(cm => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'cam-tab' + (cm === modalActiveCam ? ' active' : '');
+        b.textContent = cm.replace('ARRI ', '').replace('SONY ', '').replace('RED ', '');
+        b.addEventListener('click', () => {
+          modalActiveCam = cm;
+          renderModalCamTabs();
+          renderModalSensorList();
+        });
+        modalCamTabs.appendChild(b);
+      });
+    }
+
+    function renderModalSensorList() {
+      const current = modalTarget === 'A' ? selectedA : selectedB;
+      const list = CAMERA_DB.filter(c => c.cam === modalActiveCam && (modalTarget === 'A' || !c.custom));
+      modalSensorList.innerHTML = '';
+      list.forEach(item => {
+        const ic = Math.hypot(item.w, item.h);
+        const isSel = (item.cam === current.cam && item.mode === current.mode);
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'sensor-row' + (isSel ? ' selected' : '');
+
+        // 「Anamorphic ○x」をピルバッジ化して見やすく
+        let fmtHtml = item.mode;
+        if (item.sq > 1.01) {
+          fmtHtml = item.mode.replace(/(?:Anamorphic|アナモ|Ana)\s*[0-9.]+x/i, '').trim() + `<br><span class="anamo-pill">Anamorphic ${item.sq}x</span>`;
+        }
+
+        row.innerHTML = `
+          <span class="col-fmt">${fmtHtml}</span>
+          <span class="col-res">${item.res || '-'}</span>
+          <span class="col-size">${item.w.toFixed(2)}×${item.h.toFixed(2)}</span>
+          <span class="col-ic">${ic.toFixed(1)}mm</span>
+        `;
+        row.addEventListener('click', () => {
+          if (modalTarget === 'A') {
+            selectedA = item;
+            customSensorA.classList.toggle('hidden', !item.custom);
+            setSqueeze(item.sq > 1.01 ? item.sq : 1.0);
+          } else {
+            selectedB = item;
+          }
+          updatePickerCards();
+          calculate();
+          closeSensorModal();
+        });
+        modalSensorList.appendChild(row);
+      });
+    }
+
+    function updatePickerCards() {
+      const sA = getSensorSpec('A');
+      pickNameA.textContent = `${selectedA.cam} / ${selectedA.mode}`;
+      pickSpecsA.innerHTML = `
+        <span>解像度 <strong>${selectedA.res || '-'}</strong></span>
+        <span>サイズ <strong>${sA.w.toFixed(2)}×${sA.h.toFixed(2)}mm</strong></span>
+        <span>イメージサークル <strong>${sA.ic.toFixed(1)}mm</strong></span>
+      `;
+
+      const sB = getSensorSpec('B');
+      pickNameB.textContent = `${selectedB.cam} / ${selectedB.mode}`;
+      pickSpecsB.innerHTML = `
+        <span>解像度 <strong>${selectedB.res || '-'}</strong></span>
+        <span>サイズ <strong>${sB.w.toFixed(2)}×${sB.h.toFixed(2)}mm</strong></span>
+        <span>イメージサークル <strong>${sB.ic.toFixed(1)}mm</strong></span>
+      `;
+    }
+
+    function setSqueeze(val) {
+      squeezeFactor = val;
+      const opts = Array.from(sqSelect.options).map(o => parseFloat(o.value));
+      let nearest = opts[0];
+      opts.forEach(o => { if (Math.abs(o - val) < Math.abs(nearest - val)) nearest = o; });
+      sqSelect.value = String(nearest);
+      sqSelect.classList.toggle('active', squeezeFactor > 1.01);
+    }
+
+    function getSensorSpec(which) {
+      const entry = which === 'A' ? selectedA : selectedB;
+      let w = entry.w, h = entry.h;
+      if (which === 'A' && entry.custom) {
+        w = Math.max(1, parseFloat(sensorWA.value) || 9.59);
+        h = Math.max(1, parseFloat(sensorHA.value) || 5.39);
+      }
+      const shortCam = entry.cam === '汎用・放送用' ? '' : entry.cam.replace('ARRI ', '').replace('SONY ', '').replace('RED ', '').replace(' [X] 8K VV', '') + ' ';
+      const short = (shortCam + entry.mode).trim();
+      const sq = (which === 'A') ? squeezeFactor : (entry.sq > 1.01 ? entry.sq : squeezeFactor);
+      return { short, w, h, effW: w * sq, sq, ic: Math.hypot(w, h) };
+    }
+
+    // 対数変換
     function sliderToFocal(v) {
       const t = v / 1000;
-      const val = fMin * Math.pow(fMax / fMin, t);
+      const val = fMinCur * Math.pow(fMaxCur / fMinCur, t);
       return val < 20 ? Math.round(val * 10) / 10 : (val < 100 ? Math.round(val * 2) / 2 : Math.round(val));
     }
     function focalToSlider(f) {
-      const clamped = Math.max(fMin, Math.min(fMax, f));
-      if (fMax <= fMin) return 0;
-      return Math.round(1000 * Math.log(clamped / fMin) / Math.log(fMax / fMin));
+      if (fMaxCur <= fMinCur) return 0;
+      const c = Math.max(fMinCur, Math.min(fMaxCur, f));
+      return Math.round(1000 * Math.log(c / fMinCur) / Math.log(fMaxCur / fMinCur));
     }
     function sliderToIris(v) {
       const t = v / 1000;
-      const val = nMin * Math.pow(nMax / nMin, t);
+      const val = nMinCur * Math.pow(N_MAX / nMinCur, t);
       return Math.round(val * 10) / 10;
     }
     function irisToSlider(n) {
-      const clamped = Math.max(nMin, Math.min(nMax, n));
-      return Math.round(1000 * Math.log(clamped / nMin) / Math.log(nMax / nMin));
+      const c = Math.max(nMinCur, Math.min(N_MAX, n));
+      return Math.round(1000 * Math.log(c / nMinCur) / Math.log(N_MAX / nMinCur));
     }
 
-    // 外部 lenses.md の読み込み＆パース
-    async function loadLensDatabase() {
-      try {
-        const res = await fetch('./lenses.md', { cache: 'no-cache' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const text = await res.text();
-        lensDB = parseLensMarkdown(text);
-      } catch (err) {
-        console.warn('lenses.md の読み込みをスキップ（手動モードで動作）:', err);
-        lensDB = [];
-      }
-    }
-
-    function parseLensMarkdown(mdText) {
-      const list = [];
-      const lines = mdText.split(/\r?\n/);
-      for (const line of lines) {
-        const trimmed = line.trim();
-        if (!trimmed.startsWith('|') || !trimmed.endsWith('|')) continue;
-        const cols = trimmed.slice(1, -1).split('|').map(c => c.trim());
-        if (cols.length < 7) continue;
-        // ヘッダー行・区切り行を除外
-        if (cols[0] === 'カテゴリ' || cols[0].startsWith('---') || cols[0].startsWith(':---')) continue;
-        const wide = parseFloat(cols[3]);
-        const tele = parseFloat(cols[4]);
-        const fOpen = parseFloat(cols[5]);
-        if (isNaN(wide) || isNaN(tele) || isNaN(fOpen)) continue;
-        list.push({
-          cat: cols[0],
-          maker: cols[1],
-          model: cols[2],
-          wide,
-          tele,
-          fOpen,
-          hasExt: cols[6].toLowerCase().includes('2x'),
-          note: cols[7] || ''
-        });
-      }
-      return list;
-    }
-
-    // レンズカテゴリ・メーカー・モデル連動
-    function setLensCategory(cat) {
-      currentCat = cat;
-      lensCatTabs.forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
-
-      if (cat === 'manual') {
-        activeLens = null;
-        extOn = false;
-        extBtn.classList.remove('active');
-        extBtn.disabled = true;
-        makerSelect.classList.add('hidden');
-        lensSelectRow.classList.add('hidden');
-        applyLensRange();
-        return;
-      }
-
-      const filtered = lensDB.filter(l => l.cat === cat);
-      if (filtered.length === 0) {
-        makerSelect.innerHTML = '<option value="">lenses.md 未読込</option>';
-        makerSelect.classList.remove('hidden');
-        lensSelectRow.classList.add('hidden');
-        activeLens = null;
-        applyLensRange();
-        return;
-      }
-
-      const makers = [...new Set(filtered.map(l => l.maker))];
-      makerSelect.innerHTML = '';
-      makers.forEach(m => {
-        const opt = document.createElement('option');
-        opt.value = m;
-        opt.textContent = m;
-        makerSelect.appendChild(opt);
-      });
-      makerSelect.classList.remove('hidden');
-      lensSelectRow.classList.remove('hidden');
-      populateLensModels();
-    }
-
-    function populateLensModels() {
-      const maker = makerSelect.value;
-      const models = lensDB.filter(l => l.cat === currentCat && l.maker === maker);
-      lensSelect.innerHTML = '';
-      models.forEach((l, idx) => {
-        const opt = document.createElement('option');
-        opt.value = idx;
-        opt.textContent = `${l.model} (${l.wide}-${l.tele}mm F${l.fOpen})`;
-        lensSelect.appendChild(opt);
-      });
-      selectActiveLens();
-    }
-
-    function selectActiveLens() {
-      const maker = makerSelect.value;
-      const models = lensDB.filter(l => l.cat === currentCat && l.maker === maker);
-      activeLens = models[parseInt(lensSelect.value, 10) || 0] || null;
-
-      if (!activeLens || !activeLens.hasExt) {
-        extOn = false;
-        extBtn.classList.remove('active');
-        extBtn.disabled = true;
+    function renderFocalChips() {
+      let vals = [];
+      if (!activeLens) {
+        vals = MANUAL_PRESETS;
       } else {
-        extBtn.disabled = false;
+        const mult = extOn ? 2 : 1;
+        const mn = +(activeLens.min * mult).toFixed(1);
+        const mx = +(activeLens.max * mult).toFixed(1);
+        const ratios = [0, 0.2, 0.45, 0.72, 1];
+        const set = new Set();
+        ratios.forEach(r => {
+          const raw = mn * Math.pow(mx / mn, r);
+          const v = r === 0 ? mn : (r === 1 ? mx : (raw < 20 ? Math.round(raw * 10) / 10 : Math.round(raw)));
+          set.add(v);
+        });
+        vals = Array.from(set);
       }
-      applyLensRange();
+      focalChipsEl.innerHTML = '';
+      vals.forEach(v => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip';
+        b.dataset.f = v;
+        b.textContent = v;
+        b.addEventListener('click', () => setFocal(v));
+        focalChipsEl.appendChild(b);
+      });
+      highlightFocalChips();
+    }
+
+    function highlightFocalChips() {
+      focalChipsEl.querySelectorAll('.chip').forEach(c => {
+        const cv = parseFloat(c.dataset.f);
+        const tol = cv < 20 ? 0.15 : 0.6;
+        c.classList.toggle('active', Math.abs(cv - focalLength) <= tol);
+      });
     }
 
     function applyLensRange() {
       if (!activeLens) {
-        fMin = 4.3;
-        fMax = 2000;
-        nMin = 1.4;
+        fMinCur = MANUAL_F_MIN;
+        fMaxCur = MANUAL_F_MAX;
+        nMinCur = 1.4;
+        extBtn.disabled = true;
+        extBtn.classList.remove('active');
       } else {
-        const mult = extOn ? 2 : 1;
-        fMin = Math.round(activeLens.wide * mult * 10) / 10;
-        fMax = Math.round(activeLens.tele * mult * 10) / 10;
-        // 2x EXT時は開放F値が2段（2倍）暗くなる
-        nMin = Math.round(activeLens.fOpen * mult * 10) / 10;
+        const mult = (activeLens.ext && extOn) ? 2 : 1;
+        fMinCur = +(activeLens.min * mult).toFixed(1);
+        fMaxCur = +(activeLens.max * mult).toFixed(1);
+        nMinCur = +(activeLens.fMin * mult).toFixed(1);
+        extBtn.disabled = !activeLens.ext;
+        extBtn.classList.toggle('active', activeLens.ext && extOn);
+        if (activeLens.sq && activeLens.sq > 1.01) setSqueeze(activeLens.sq);
       }
-
-      focalMinLbl.textContent = `${fMin}mm`;
-      focalMaxLbl.textContent = `${fMax}mm`;
+      focalMinLbl.textContent = `${fMinCur}mm`;
+      focalMaxLbl.textContent = `${fMaxCur}mm`;
+      irisChips.forEach(c => { c.disabled = parseFloat(c.dataset.n) < nMinCur - 0.05; });
       renderFocalChips();
-
-      // 現在の焦点距離・F値を新しい範囲内に収める
-      const clampedF = Math.max(fMin, Math.min(fMax, focalLength));
-      const clampedN = Math.max(nMin, Math.min(nMax, fNumber));
-      setFocal(clampedF);
-      setIris(clampedN);
+      setFocal(Math.max(fMinCur, Math.min(fMaxCur, focalLength)));
+      setIris(Math.max(nMinCur, fNumber));
     }
 
-    function renderFocalChips() {
-      focalChipsWrap.innerHTML = '';
-      let values;
-      if (!activeLens) {
-        values = MANUAL_FOCAL_PRESETS;
-      } else {
-        // 選択レンズの広角端〜望遠端を対数等分した5ポイント
-        values = [0, 0.25, 0.5, 0.75, 1].map(t => {
-          const v = fMin * Math.pow(fMax / fMin, t);
-          return v < 20 ? Math.round(v * 10) / 10 : Math.round(v);
-        });
-        values = [...new Set(values)];
-      }
-      values.forEach(val => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'chip';
-        btn.dataset.f = val;
-        btn.textContent = val;
-        btn.addEventListener('click', () => setFocal(val));
-        focalChipsWrap.appendChild(btn);
+    function populateMakers() {
+      const makers = [...new Set(LENS_DB.filter(l => l.cat === currentLensCat).map(l => l.maker))];
+      makerSelect.innerHTML = '';
+      makers.forEach(m => {
+        const o = document.createElement('option');
+        o.value = m; o.textContent = m;
+        makerSelect.appendChild(o);
       });
-      updateFocalChipActive();
+      populateLenses();
     }
 
-    function updateFocalChipActive() {
-      focalChipsWrap.querySelectorAll('.chip').forEach(c => {
-        const v = parseFloat(c.dataset.f);
-        c.classList.toggle('active', Math.abs(v - focalLength) <= Math.max(0.2, focalLength * 0.02));
+    function populateLenses() {
+      const maker = makerSelect.value;
+      const list = LENS_DB.filter(l => l.cat === currentLensCat && l.maker === maker);
+      lensSelect.innerHTML = '';
+      list.forEach((l, idx) => {
+        const o = document.createElement('option');
+        o.value = idx;
+        o.textContent = `${l.model} (${l.min}-${l.max}mm F${l.fMin})`;
+        lensSelect.appendChild(o);
       });
-    }
-
-    function setFocal(f, fromSlider = false, fromInput = false) {
-      focalLength = Math.max(1, Math.min(3000, f));
-      if (!fromInput) {
-        focalInput.value = focalLength < 100 ? focalLength.toFixed(1) : Math.round(focalLength);
-      }
-      if (!fromSlider) {
-        zoomSlider.value = focalToSlider(focalLength);
-      }
-      updateFocalChipActive();
-      calculate();
-    }
-
-    function setIris(n, fromSlider = false) {
-      fNumber = Math.max(nMin, Math.min(nMax, n));
-      irisValEl.textContent = `F${fNumber.toFixed(1)}`;
-      if (!fromSlider) {
-        irisSlider.value = irisToSlider(fNumber);
-      }
-      irisChips.forEach(c => {
-        const v = parseFloat(c.dataset.n);
-        c.disabled = v < nMin - 0.05;
-        c.classList.toggle('active', !c.disabled && Math.abs(v - fNumber) < 0.15);
-      });
-      calculate();
-    }
-
-    // センサー初期化（A=2/3型, B=Super35）
-    function initSensors() {
-      SENSORS.forEach(s => {
-        const optA = document.createElement('option');
-        optA.value = s.id;
-        optA.textContent = s.label;
-        if (s.id === '2_3') optA.selected = true;
-        sensorPresetA.appendChild(optA);
-
-        if (s.id !== 'custom') {
-          const optB = document.createElement('option');
-          optB.value = s.id;
-          optB.textContent = s.label;
-          if (s.id === 's35') optB.selected = true;
-          sensorPresetB.appendChild(optB);
-        }
-      });
-    }
-
-    function getSensorSpec(which) {
-      const sel = which === 'A' ? sensorPresetA : sensorPresetB;
-      const found = SENSORS.find(s => s.id === sel.value) || SENSORS[0];
-      if (which === 'A' && found.id === 'custom') {
-        return {
-          short: 'カスタム',
-          w: Math.max(1, parseFloat(sensorWA.value) || 9.59),
-          h: Math.max(1, parseFloat(sensorHA.value) || 5.39)
-        };
-      }
-      return { short: found.short, w: found.w, h: found.h };
+      activeLens = list[0] || null;
+      if (!activeLens || !activeLens.ext) extOn = false;
+      applyLensRange();
     }
 
     function populateLocationSpots() {
@@ -1254,30 +1889,38 @@
       locSpotEl.innerHTML = '';
       loc.spots.forEach((sp, i) => {
         const opt = document.createElement('option');
-        opt.value = i;
-        opt.textContent = sp.label;
+        opt.value = i; opt.textContent = sp.label;
         locSpotEl.appendChild(opt);
       });
       updateLocDesc();
     }
 
     function updateLocDesc() {
-      const sp = LOCATIONS[locPresetEl.value].spots[parseInt(locSpotEl.value, 10) || 0];
-      locDescEl.textContent = sp.desc;
+      locDescEl.textContent = LOCATIONS[locPresetEl.value].spots[parseInt(locSpotEl.value, 10) || 0].desc;
     }
 
-    function updateMainParamGrid() {
-      mainParamRow.classList.remove('grid-4', 'grid-3-std', 'grid-2');
-      if (currentMode === 'standard') {
-        distFieldWrap.classList.remove('hidden');
-        mainParamRow.classList.add(compareOn ? 'grid-4' : 'grid-3-std');
-      } else {
-        distFieldWrap.classList.add('hidden');
-        mainParamRow.classList.add(compareOn ? 'grid-3-std' : 'grid-2');
-      }
+    function setFocal(f, fromSlider = false, fromInput = false) {
+      focalLength = Math.max(1, Math.min(4000, f));
+      if (!fromInput) focalInput.value = focalLength < 100 ? focalLength.toFixed(1) : Math.round(focalLength);
+      if (!fromSlider) zoomSlider.value = focalToSlider(focalLength);
+      highlightFocalChips();
+      calculate();
     }
 
-    // イベント登録
+    function setIris(n, fromSlider = false) {
+      fNumber = Math.max(nMinCur, Math.min(N_MAX, n));
+      irisValEl.textContent = `F${fNumber.toFixed(1)}`;
+      if (!fromSlider) irisSlider.value = irisToSlider(fNumber);
+      irisChips.forEach(c => c.classList.toggle('active', Math.abs(parseFloat(c.dataset.n) - fNumber) < 0.15));
+      calculate();
+    }
+
+    // イベントリスナー
+    openPickerA.addEventListener('click', () => openSensorModal('A'));
+    openPickerB.addEventListener('click', () => openSensorModal('B'));
+    modalCloseBtn.addEventListener('click', closeSensorModal);
+    sensorModal.addEventListener('click', (e) => { if (e.target === sensorModal) closeSensorModal(); });
+
     viewTabs.forEach(btn => {
       btn.addEventListener('click', () => {
         currentView = btn.dataset.view;
@@ -1292,9 +1935,9 @@
       btn.addEventListener('click', () => {
         currentMode = btn.dataset.mode;
         modeTabs.forEach(b => b.classList.toggle('active', b === btn));
+        stdDistRow.classList.toggle('hidden', currentMode !== 'standard');
         panelRoom.classList.toggle('hidden', currentMode !== 'room');
         panelLocation.classList.toggle('hidden', currentMode !== 'location');
-        updateMainParamGrid();
         calculate();
       });
     });
@@ -1305,21 +1948,57 @@
       compareBtn.setAttribute('aria-pressed', String(compareOn));
       compareBtnText.textContent = compareOn ? '比較 ON' : '比較 OFF';
       frameB.classList.toggle('hidden', !compareOn);
-      sensorBWrap.classList.toggle('hidden', !compareOn);
-      updateMainParamGrid();
+      openPickerB.classList.toggle('hidden', !compareOn);
       calculate();
     });
 
-    lensCatTabs.forEach(btn => btn.addEventListener('click', () => setLensCategory(btn.dataset.cat)));
-    makerSelect.addEventListener('change', populateLensModels);
-    lensSelect.addEventListener('change', selectActiveLens);
-    extBtn.addEventListener('click', () => {
-      if (extBtn.disabled) return;
-      extOn = !extOn;
-      extBtn.classList.toggle('active', extOn);
-      // EXT切替時は現在の焦点距離も2倍/半分に追従
-      focalLength = extOn ? focalLength * 2 : focalLength / 2;
+    toggle3dLabelsBtn.addEventListener('click', () => {
+      show3dLabels = !show3dLabels;
+      toggle3dLabelsBtn.textContent = show3dLabels ? '数値 ON' : '数値 OFF';
+      toggle3dLabelsBtn.classList.toggle('off', !show3dLabels);
+      if (latestScene) draw3DView(latestScene);
+    });
+
+    lensCatBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentLensCat = btn.dataset.cat;
+        lensCatBtns.forEach(b => b.classList.toggle('active', b === btn));
+        const isManual = currentLensCat === 'manual';
+        makerSelect.classList.toggle('hidden', isManual);
+        lensModelRow.classList.toggle('hidden', isManual);
+        manualHint.classList.toggle('hidden', !isManual);
+        if (isManual) {
+          activeLens = null;
+          extOn = false;
+          applyLensRange();
+        } else {
+          populateMakers();
+        }
+      });
+    });
+
+    makerSelect.addEventListener('change', populateLenses);
+    lensSelect.addEventListener('change', () => {
+      const list = LENS_DB.filter(l => l.cat === currentLensCat && l.maker === makerSelect.value);
+      activeLens = list[parseInt(lensSelect.value, 10)] || null;
+      if (!activeLens || !activeLens.ext) extOn = false;
       applyLensRange();
+    });
+
+    extBtn.addEventListener('click', () => {
+      if (!activeLens || !activeLens.ext) return;
+      const prevMult = extOn ? 2 : 1;
+      extOn = !extOn;
+      const newMult = extOn ? 2 : 1;
+      focalLength = +(focalLength * (newMult / prevMult)).toFixed(1);
+      fNumber = Math.min(N_MAX, +(fNumber * (newMult / prevMult)).toFixed(1));
+      applyLensRange();
+    });
+
+    sqSelect.addEventListener('change', () => {
+      squeezeFactor = parseFloat(sqSelect.value) || 1.0;
+      sqSelect.classList.toggle('active', squeezeFactor > 1.01);
+      calculate();
     });
 
     document.querySelectorAll('#sliderBlock input[type="range"]').forEach(sl => {
@@ -1336,15 +2015,11 @@
     irisSlider.addEventListener('input', () => setIris(sliderToIris(parseFloat(irisSlider.value)), true));
     irisChips.forEach(c => c.addEventListener('click', () => { if (!c.disabled) setIris(parseFloat(c.dataset.n)); }));
 
-    sensorPresetA.addEventListener('change', () => {
-      customSensorA.classList.toggle('hidden', sensorPresetA.value !== 'custom');
-      calculate();
-    });
-    sensorPresetB.addEventListener('change', calculate);
-
-    [sensorWA, sensorHA, distEl, subHEl, roomWEl, roomDEl, roomHEl, camXEl, camYEl, camZEl, subXEl, subYEl, subZEl].forEach(el => {
+    [sensorWA, sensorHA].forEach(el => el.addEventListener('input', () => { updatePickerCards(); calculate(); }));
+    [distEl, subHEl, roomWEl, roomDEl, roomHEl, camXEl, camYEl, camZEl, subXEl, subYEl, subZEl].forEach(el => {
       el.addEventListener('input', calculate);
     });
+
     locPresetEl.addEventListener('change', () => { populateLocationSpots(); calculate(); });
     locSpotEl.addEventListener('change', () => { updateLocDesc(); calculate(); });
 
@@ -1387,7 +2062,6 @@
     frustumBox.addEventListener('pointerup', endDrag);
     frustumBox.addEventListener('pointercancel', endDrag);
 
-    // 光学＆DoF計算
     function getCameraBasis(panDeg, tiltDeg) {
       const psi = panDeg * Math.PI / 180;
       const th  = tiltDeg * Math.PI / 180;
@@ -1400,14 +2074,17 @@
 
     function calcOptics(sensor, fMm, distM, N) {
       const radToDeg = 180 / Math.PI;
-      const diag = Math.hypot(sensor.w, sensor.h);
-      const fovH = 2 * Math.atan(sensor.w / (2 * fMm)) * radToDeg;
+      const effW = sensor.effW;
+      const diagEff = Math.hypot(effW, sensor.h);
+      const diagPhys = Math.hypot(sensor.w, sensor.h);
+
+      const fovH = 2 * Math.atan(effW / (2 * fMm)) * radToDeg;
       const fovV = 2 * Math.atan(sensor.h / (2 * fMm)) * radToDeg;
-      const fovD = 2 * Math.atan(diag / (2 * fMm)) * radToDeg;
-      const rangeW = distM * (sensor.w / fMm);
+      const fovD = 2 * Math.atan(diagEff / (2 * fMm)) * radToDeg;
+      const rangeW = distM * (effW / fMm);
       const rangeH = distM * (sensor.h / fMm);
 
-      const coc = diag / 1500;
+      const coc = diagPhys / 1500;
       const sMm = distM * 1000;
       const hyperMm = (fMm * fMm) / (N * coc) + fMm;
       const nearMm = (hyperMm * sMm) / (hyperMm + (sMm - fMm));
@@ -1415,19 +2092,23 @@
 
       const nearM = Math.max(0.05, nearMm / 1000);
       const farM = isFinite(farMm) ? (farMm / 1000) : Infinity;
-
-      return { fovH, fovV, fovD, rangeW, rangeH, nearM, farM, aspect: sensor.w / sensor.h };
+      return { fovH, fovV, fovD, rangeW, rangeH, nearM, farM, aspect: effW / sensor.h };
     }
 
-    function fmtM(v) {
+    function fmtNumM(v) {
       if (!isFinite(v)) return '∞';
-      return v >= 100 ? `${v.toFixed(0)}m` : (v >= 10 ? `${v.toFixed(1)}m` : `${v.toFixed(2)}m`);
+      return v >= 100 ? `${v.toFixed(0)}` : (v >= 10 ? `${v.toFixed(1)}` : `${v.toFixed(2)}`);
     }
 
-    function fmtDofShort(nearM, farM) {
-      const n = nearM >= 10 ? nearM.toFixed(1) : nearM.toFixed(1);
-      const f = !isFinite(farM) ? '∞' : (farM >= 100 ? farM.toFixed(0) : farM.toFixed(1));
-      return `${n}-${f}m`;
+    function fmtDofVal(v) {
+      if (!isFinite(v)) return '∞';
+      return v >= 100 ? `${v.toFixed(0)}m` : `${v.toFixed(1)}m`;
+    }
+
+    function fmtDofRange(n, f) {
+      const ns = n.toFixed(1);
+      const fs = !isFinite(f) ? '∞' : (f >= 100 ? f.toFixed(0) : f.toFixed(1));
+      return `${ns}-${fs}m`;
     }
 
     function addBox(lines, polys, x1, x2, y1, y2, z1, z2, stroke, fill) {
@@ -1462,7 +2143,7 @@
         subjPos = [dist0, 0, 0];
         targetZ = camH;
 
-        const rW0 = dist0 * (sensorA.w / focalLength);
+        const rW0 = dist0 * (sensorA.effW / focalLength);
         const gridMaxX = dist0 * 1.4;
         const gridHalfY = Math.max(rW0 * 0.7, dist0 * 0.45, 1.0);
         const steps = [0.5, 1, 2, 5, 10, 20, 50];
@@ -1548,9 +2229,7 @@
           polys.push({ pts: [[0,0,0], ...fence], fill: 'rgba(22,101,52,0.26)' });
           lines.push({ p1:[0,0,0], p2:fence[0], color:'#cbd5e1', width:1.2 });
           lines.push({ p1:[0,0,0], p2:fence[fence.length-1], color:'#cbd5e1', width:1.2 });
-          for (let i=0;i<fence.length-1;i++) {
-            lines.push({ p1:fence[i], p2:fence[i+1], color:'#4ade80', width:1.3 });
-          }
+          for (let i=0;i<fence.length-1;i++) lines.push({ p1:fence[i], p2:fence[i+1], color:'#4ade80', width:1.3 });
           const d = 27.4 * Math.SQRT1_2;
           const bp = [[0,0,0],[d,d,0],[d*2,0,0],[d,-d,0]];
           for (let i=0;i<4;i++) lines.push({ p1:bp[i], p2:bp[(i+1)%4], color:'#eab308', width:1.1 });
@@ -1596,29 +2275,34 @@
       latestScene = scene;
 
       const oA = scene.optA;
-      badgeA.textContent = `A: ${sensorA.short}`;
-      fovHA.textContent = `${oA.fovH.toFixed(1)}°`;
-      fovVA.textContent = `${oA.fovV.toFixed(1)}°`;
-      fovDA.textContent = `${oA.fovD.toFixed(1)}°`;
-      rangeWA.textContent = fmtM(oA.rangeW);
-      rangeHA.textContent = fmtM(oA.rangeH);
-      dofA.textContent = fmtDofShort(oA.nearM, oA.farM);
+      const sqTagA = sensorA.sq > 1.01 ? ` [Anamorphic ${sensorA.sq}x]` : '';
+      badgeA.textContent = `A: ${sensorA.short}${sqTagA}`;
+      sizeInfoA.innerHTML = `${sensorA.w.toFixed(2)}×${sensorA.h.toFixed(2)}mm <span class="ic-tag">イメージサークル ${sensorA.ic.toFixed(1)}mm</span>`;
+
+      aFovH.textContent = `${oA.fovH.toFixed(1)}°`;
+      aFovV.textContent = `${oA.fovV.toFixed(1)}°`;
+      aFovD.textContent = `${oA.fovD.toFixed(1)}°`;
+      aRangeW.textContent = `${fmtNumM(oA.rangeW)}m`;
+      aRangeH.textContent = `${fmtNumM(oA.rangeH)}m`;
+      aDof.textContent = fmtDofRange(oA.nearM, oA.farM);
 
       view3dMeta.textContent = `距離 ${scene.dist.toFixed(1)}m`;
-      const fDisp = scene.focal < 100 ? scene.focal.toFixed(1) : Math.round(scene.focal);
       vfMeta.textContent = compareOn
         ? `A:${sensorA.short} / B:${sensorB.short}`
-        : `${fDisp}mm  F${scene.fNumber.toFixed(1)}`;
+        : `${oA.aspect.toFixed(2)}:1 | ${scene.focal < 100 ? scene.focal.toFixed(1) : Math.round(scene.focal)}mm`;
 
       if (compareOn && scene.optB) {
         const oB = scene.optB;
-        badgeB.textContent = `B: ${sensorB.short}`;
-        fovHB.textContent = `${oB.fovH.toFixed(1)}°`;
-        fovVB.textContent = `${oB.fovV.toFixed(1)}°`;
-        fovDB.textContent = `${oB.fovD.toFixed(1)}°`;
-        rangeWB.textContent = fmtM(oB.rangeW);
-        rangeHB.textContent = fmtM(oB.rangeH);
-        dofB.textContent = fmtDofShort(oB.nearM, oB.farM);
+        const sqTagB = sensorB.sq > 1.01 ? ` [Anamorphic ${sensorB.sq}x]` : '';
+        badgeB.textContent = `B: ${sensorB.short}${sqTagB}`;
+        sizeInfoB.innerHTML = `${sensorB.w.toFixed(2)}×${sensorB.h.toFixed(2)}mm <span class="ic-tag">イメージサークル ${sensorB.ic.toFixed(1)}mm</span>`;
+
+        bFovH.textContent = `${oB.fovH.toFixed(1)}°`;
+        bFovV.textContent = `${oB.fovV.toFixed(1)}°`;
+        bFovD.textContent = `${oB.fovD.toFixed(1)}°`;
+        bRangeW.textContent = `${fmtNumM(oB.rangeW)}m`;
+        bRangeH.textContent = `${fmtNumM(oB.rangeH)}m`;
+        bDof.textContent = fmtDofRange(oB.nearM, oB.farM);
       }
 
       draw3DView(scene);
@@ -1626,7 +2310,7 @@
     }
 
     function frustumSlice(camW, f, r, u, d, sensor, focal) {
-      const hw = d * (sensor.w / (2 * focal));
+      const hw = d * (sensor.effW / (2 * focal));
       const hh = d * (sensor.h / (2 * focal));
       const cx = camW[0] + d * f[0], cy = camW[1] + d * f[1], cz = camW[2] + d * f[2];
       const pt = (sx, sy) => [
@@ -1637,7 +2321,72 @@
       return [pt(-1, 1), pt(1, 1), pt(1, -1), pt(-1, -1)];
     }
 
-    // 1. 3Dビュー描画（撮影範囲枠＝赤、DoF＝緑、比較B＝オレンジ）
+    // 3Dラベル同士の自動衝突回避ソルバー（重なりを防止）
+    function resolveAndRender3DLabels(items) {
+      const W = 420, H = 300;
+      const MIN_Y = 26, MAX_Y = 276, PAD = 5;
+
+      // サイズ計算＋初期クランプ
+      items.forEach(it => {
+        const charW = 6.5;
+        it.w = Math.max(50, it.text.length * charW + 12);
+        it.h = 17;
+        it.x = Math.max(it.w / 2 + 4, Math.min(W - it.w / 2 - 4, it.x));
+        it.y = Math.max(MIN_Y + it.h / 2, Math.min(MAX_Y - it.h / 2, it.y));
+      });
+
+      // 重なり解消の反復処理
+      for (let iter = 0; iter < 24; iter++) {
+        let moved = false;
+        for (let i = 0; i < items.length; i++) {
+          for (let j = i + 1; j < items.length; j++) {
+            const a = items[i], b = items[j];
+            const ox = (a.w + b.w) / 2 + PAD - Math.abs(a.x - b.x);
+            const oy = (a.h + b.h) / 2 + PAD - Math.abs(a.y - b.y);
+            if (ox > 0 && oy > 0) {
+              moved = true;
+              if (oy <= ox) {
+                const dir = (a.y <= b.y) ? -1 : 1;
+                const shift = oy / 2 + 0.5;
+                a.y += dir * shift;
+                b.y -= dir * shift;
+              } else {
+                const dir = (a.x <= b.x) ? -1 : 1;
+                const shift = ox / 2 + 0.5;
+                a.x += dir * shift;
+                b.x -= dir * shift;
+              }
+              a.x = Math.max(a.w / 2 + 4, Math.min(W - a.w / 2 - 4, a.x));
+              a.y = Math.max(MIN_Y + a.h / 2, Math.min(MAX_Y - a.h / 2, a.y));
+              b.x = Math.max(b.w / 2 + 4, Math.min(W - b.w / 2 - 4, b.x));
+              b.y = Math.max(MIN_Y + b.h / 2, Math.min(MAX_Y - b.h / 2, b.y));
+            }
+          }
+        }
+        if (!moved) break;
+      }
+
+      return items.map(it => {
+        let leader = '';
+        if (it.anchor) {
+          const dist = Math.hypot(it.x - it.anchor.x, it.y - it.anchor.y);
+          if (dist > 8) {
+            leader = `<line x1="${it.anchor.x.toFixed(1)}" y1="${it.anchor.y.toFixed(1)}" x2="${it.x.toFixed(1)}" y2="${it.y.toFixed(1)}" stroke="${it.border}" stroke-width="0.9" stroke-dasharray="2 2" opacity="0.88" />
+                      <circle cx="${it.anchor.x.toFixed(1)}" cy="${it.anchor.y.toFixed(1)}" r="2.2" fill="${it.color}" />`;
+          }
+        }
+        return `
+          ${leader}
+          <g>
+            <rect x="${(it.x - it.w / 2).toFixed(1)}" y="${(it.y - it.h / 2).toFixed(1)}" width="${it.w.toFixed(1)}" height="${it.h}" rx="4"
+                  fill="rgba(13,17,23,0.9)" stroke="${it.border}" stroke-width="1.1" />
+            <text x="${it.x.toFixed(1)}" y="${(it.y + 3.6).toFixed(1)}" fill="${it.color}" font-size="9.8" font-weight="700"
+                  text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif">${it.text}</text>
+          </g>`;
+      }).join('');
+    }
+
+    // 1. 3Dビュー描画
     function draw3DView(s) {
       const W = 420, H = 300;
       const yaw = viewYawDeg * Math.PI / 180;
@@ -1673,7 +2422,7 @@
         const rad = Math.hypot(p[0]-px0, p[1]-py0, p[2]-pz0);
         if (rad > maxR) maxR = rad;
       });
-      const scale = Math.min((W - 50) / (maxR * 2.15), (H - 50) / (maxR * 1.9));
+      const scale = Math.min((W - 64) / (maxR * 2.2), (H - 64) / (maxR * 1.98));
 
       function P(x, y, z) {
         const dx = x - px0, dy = y - py0, dz = z - pz0;
@@ -1687,6 +2436,7 @@
       }
       const pStr = pts => pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
       const avgD = pts => pts.reduce((a, p) => a + p.depth, 0) / pts.length;
+      const midPt = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 
       let envSvg = '';
       s.polys.forEach(pl => {
@@ -1706,26 +2456,23 @@
 
       const queue = [];
 
-      // センサーA フラスタム（青）
       [[pCam,pA[0],pA[1]],[pCam,pA[1],pA[2]],[pCam,pA[2],pA[3]],[pCam,pA[3],pA[0]]].forEach(fc => {
         queue.push({ depth: avgD(fc), svg: `<polygon points="${pStr(fc)}" fill="rgba(59,130,246,0.10)" />` });
       });
 
-      // DoF緑ボリューム
       const dofFaces = [
-        { pts: [pN[0],pN[1],pF[1],pF[0]], fill: 'rgba(34,197,94,0.16)' },
-        { pts: [pN[1],pN[2],pF[2],pF[1]], fill: 'rgba(34,197,94,0.19)' },
-        { pts: [pN[2],pN[3],pF[3],pF[2]], fill: 'rgba(34,197,94,0.13)' },
-        { pts: [pN[3],pN[0],pF[0],pF[3]], fill: 'rgba(34,197,94,0.15)' },
-        { pts: pN, fill: 'rgba(34,197,94,0.12)', stroke: '#22c55e' },
-        { pts: pF, fill: 'rgba(34,197,94,0.10)', stroke: '#22c55e' }
+        { pts: [pN[0],pN[1],pF[1],pF[0]], fill: 'rgba(34,197,94,0.15)' },
+        { pts: [pN[1],pN[2],pF[2],pF[1]], fill: 'rgba(34,197,94,0.18)' },
+        { pts: [pN[2],pN[3],pF[3],pF[2]], fill: 'rgba(34,197,94,0.12)' },
+        { pts: [pN[3],pN[0],pF[0],pF[3]], fill: 'rgba(34,197,94,0.14)' },
+        { pts: pN, fill: 'rgba(34,197,94,0.11)', stroke: '#22c55e' },
+        { pts: pF, fill: 'rgba(34,197,94,0.09)', stroke: '#22c55e' }
       ];
       dofFaces.forEach(df => {
         const st = df.stroke ? ` stroke="${df.stroke}" stroke-width="1.2" stroke-dasharray="3 2"` : '';
         queue.push({ depth: avgD(df.pts), svg: `<polygon points="${pStr(df.pts)}" fill="${df.fill}"${st} />` });
       });
 
-      // 人物シルエット
       const [sx, sy, sz] = s.subjPos;
       const sh = s.subH;
       const pHead = P(sx, sy, sz + sh * 0.92);
@@ -1750,7 +2497,6 @@
           </g>`
       });
 
-      // カメラ本体
       const bLen = Math.max(0.22, Math.min(maxR * 0.07, 2.2));
       const pBack = P(camW[0]-bLen*f[0], camW[1]-bLen*f[1], camW[2]-bLen*f[2]);
       const pTip  = P(camW[0]+bLen*0.6*f[0], camW[1]+bLen*0.6*f[1], camW[2]+bLen*0.6*f[2]);
@@ -1767,22 +2513,20 @@
 
       queue.sort((a, b) => b.depth - a.depth);
 
-      // 比較センサーB（オレンジ）
       let compBSvg = '';
       if (sliceB) {
         const pB = sliceB.map(pt => P(...pt));
         compBSvg = `
-          <g stroke="#f97316" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.9">
+          <g stroke="#f97316" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.88">
             <line x1="${pCam.x}" y1="${pCam.y}" x2="${pB[0].x}" y2="${pB[0].y}" />
             <line x1="${pCam.x}" y1="${pCam.y}" x2="${pB[1].x}" y2="${pB[1].y}" />
             <line x1="${pCam.x}" y1="${pCam.y}" x2="${pB[2].x}" y2="${pB[2].y}" />
             <line x1="${pCam.x}" y1="${pCam.y}" x2="${pB[3].x}" y2="${pB[3].y}" />
           </g>
-          <polygon points="${pStr(pB)}" fill="rgba(249,115,22,0.08)" stroke="#f97316" stroke-width="1.8" />
+          <polygon points="${pStr(pB)}" fill="rgba(249,115,22,0.06)" stroke="#f97316" stroke-width="1.7" />
         `;
       }
 
-      // センサーAの稜線（青）＋ 被写体距離の撮影範囲枠（赤）
       const edgesASvg = `
         <g stroke="#3b82f6" stroke-width="1.3">
           <line x1="${pCam.x}" y1="${pCam.y}" x2="${pA[0].x}" y2="${pA[0].y}" />
@@ -1790,19 +2534,58 @@
           <line x1="${pCam.x}" y1="${pCam.y}" x2="${pA[2].x}" y2="${pA[2].y}" />
           <line x1="${pCam.x}" y1="${pCam.y}" x2="${pA[3].x}" y2="${pA[3].y}" />
         </g>
-        <polygon points="${pStr(pA)}" fill="rgba(239,68,68,0.07)" stroke="#ef4444" stroke-width="2.2" />
+        <polygon points="${pStr(pA)}" fill="rgba(239,68,68,0.08)" stroke="#ef4444" stroke-width="2.2" />
       `;
 
       const dofEdges = [0,1,2,3].map(i =>
         `<line x1="${pN[i].x.toFixed(1)}" y1="${pN[i].y.toFixed(1)}" x2="${pF[i].x.toFixed(1)}" y2="${pF[i].y.toFixed(1)}" stroke="#22c55e" stroke-width="1.1" opacity="0.85"/>`
       ).join('');
 
+      // 3D数値ラベル：上下左右に分散配置 ＋ 自動衝突回避
+      let labelsSvg = '';
+      if (show3dLabels) {
+        const botMidA   = midPt(pA[2], pA[3]); // W: 赤枠の下辺
+        const rightMidA = (pA[1].x >= pA[0].x) ? midPt(pA[1], pA[2]) : midPt(pA[0], pA[3]); // H: 赤枠の右辺
+        // DoF手前は「上辺の左側」へ配置（下辺のWと根本的に分離）
+        const nearTopLeft = (pN[0].x <= pN[1].x) ? pN[0] : pN[1];
+        // DoF奥は「上辺の右側」へ配置
+        const farTopRight = (pF[1].x >= pF[0].x) ? pF[1] : pF[0];
+
+        labelsSvg = resolveAndRender3DLabels([
+          {
+            x: botMidA.x, y: botMidA.y + 22,
+            anchor: botMidA,
+            text: `W ${fmtNumM(s.optA.rangeW)}m`,
+            color: '#f87171', border: 'rgba(239,68,68,0.85)'
+          },
+          {
+            x: rightMidA.x + 38, y: rightMidA.y + 4,
+            anchor: rightMidA,
+            text: `H ${fmtNumM(s.optA.rangeH)}m`,
+            color: '#f87171', border: 'rgba(239,68,68,0.85)'
+          },
+          {
+            x: nearTopLeft.x - 32, y: nearTopLeft.y - 20,
+            anchor: nearTopLeft,
+            text: `手前 ${fmtDofVal(s.optA.nearM)}`,
+            color: '#4ade80', border: 'rgba(34,197,94,0.85)'
+          },
+          {
+            x: farTopRight.x + 28, y: farTopRight.y - 20,
+            anchor: farTopRight,
+            text: `奥 ${fmtDofVal(s.optA.farM)}`,
+            color: '#4ade80', border: 'rgba(34,197,94,0.85)'
+          }
+        ]);
+      }
+
       frustumSvg.innerHTML = `
         ${envSvg}
         ${queue.map(q => q.svg).join('')}
         ${dofEdges}
-        ${edgesASvg}
         ${compBSvg}
+        ${edgesASvg}
+        ${labelsSvg}
       `;
     }
 
@@ -1812,7 +2595,7 @@
       const pad = 16;
       const maxFW = W - pad * 2, maxFH = H - pad * 2;
 
-      const refW = s.compareOn ? Math.max(s.sensorA.w, s.sensorB.w) : s.sensorA.w;
+      const refW = s.compareOn ? Math.max(s.sensorA.effW, s.sensorB.effW) : s.sensorA.effW;
       const refH = s.compareOn ? Math.max(s.sensorA.h, s.sensorB.h) : s.sensorA.h;
       const refAspect = refW / refH;
 
@@ -1828,28 +2611,16 @@
 
       function toCam(pt) {
         const vx = pt[0]-s.camPos[0], vy = pt[1]-s.camPos[1], vz = pt[2]-s.camPos[2];
-        return [
-          vx*r[0] + vy*r[1] + vz*r[2],
-          vx*u[0] + vy*u[1] + vz*u[2],
-          vx*f[0] + vy*f[1] + vz*f[2]
-        ];
+        return [vx*r[0]+vy*r[1]+vz*r[2], vx*u[0]+vy*u[1]+vz*u[2], vx*f[0]+vy*f[1]+vz*f[2]];
       }
       function proj(cp) {
-        return {
-          x: cx + (cp[0] / (cp[2] * tanHalfH)) * (fW / 2),
-          y: cy - (cp[1] / (cp[2] * tanHalfV)) * (fH / 2)
-        };
+        return { x: cx + (cp[0]/(cp[2]*tanHalfH))*(fW/2), y: cy - (cp[1]/(cp[2]*tanHalfV))*(fH/2) };
       }
       function clipLine(p1, p2) {
         let c1 = toCam(p1), c2 = toCam(p2);
         if (c1[2] <= NEAR && c2[2] <= NEAR) return null;
-        if (c1[2] < NEAR) {
-          const t = (NEAR - c1[2]) / (c2[2] - c1[2]);
-          c1 = [c1[0]+t*(c2[0]-c1[0]), c1[1]+t*(c2[1]-c1[1]), NEAR];
-        } else if (c2[2] < NEAR) {
-          const t = (NEAR - c2[2]) / (c1[2] - c2[2]);
-          c2 = [c2[0]+t*(c1[0]-c2[0]), c2[1]+t*(c1[1]-c2[1]), NEAR];
-        }
+        if (c1[2] < NEAR) { const t = (NEAR-c1[2])/(c2[2]-c1[2]); c1 = [c1[0]+t*(c2[0]-c1[0]), c1[1]+t*(c2[1]-c1[1]), NEAR]; }
+        else if (c2[2] < NEAR) { const t = (NEAR-c2[2])/(c1[2]-c2[2]); c2 = [c2[0]+t*(c1[0]-c2[0]), c2[1]+t*(c1[1]-c2[1]), NEAR]; }
         return [proj(c1), proj(c2)];
       }
       function clipPoly(pts) {
@@ -1858,14 +2629,8 @@
           const a = cp[i], b = cp[(i+1)%cp.length];
           const aIn = a[2] >= NEAR, bIn = b[2] >= NEAR;
           if (aIn && bIn) out.push(b);
-          else if (aIn && !bIn) {
-            const t = (NEAR - a[2]) / (b[2] - a[2]);
-            out.push([a[0]+t*(b[0]-a[0]), a[1]+t*(b[1]-a[1]), NEAR]);
-          } else if (!aIn && bIn) {
-            const t = (NEAR - a[2]) / (b[2] - a[2]);
-            out.push([a[0]+t*(b[0]-a[0]), a[1]+t*(b[1]-a[1]), NEAR]);
-            out.push(b);
-          }
+          else if (aIn && !bIn) { const t = (NEAR-a[2])/(b[2]-a[2]); out.push([a[0]+t*(b[0]-a[0]), a[1]+t*(b[1]-a[1]), NEAR]); }
+          else if (!aIn && bIn) { const t = (NEAR-a[2])/(b[2]-a[2]); out.push([a[0]+t*(b[0]-a[0]), a[1]+t*(b[1]-a[1]), NEAR]); out.push(b); }
         }
         return out.length >= 3 ? out.map(proj) : null;
       }
@@ -1904,19 +2669,17 @@
         `;
       }
 
-      const aW = fW * (s.sensorA.w / refW);
-      const aH = fH * (s.sensorA.h / refH);
+      const aW = fW * (s.sensorA.effW / refW), aH = fH * (s.sensorA.h / refH);
       const aX = cx - aW / 2, aY = cy - aH / 2;
 
       let frameBSvg = '';
       if (s.compareOn) {
-        const bW = fW * (s.sensorB.w / refW);
-        const bH = fH * (s.sensorB.h / refH);
+        const bW = fW * (s.sensorB.effW / refW), bH = fH * (s.sensorB.h / refH);
         const bX = cx - bW / 2, bY = cy - bH / 2;
         frameBSvg = `
           <rect x="${bX}" y="${bY}" width="${bW}" height="${bH}" fill="none" stroke="#f97316" stroke-width="2" stroke-dasharray="6 4" />
-          <rect x="${bX + 4}" y="${bY + bH - 18}" width="84" height="14" rx="3" fill="rgba(249,115,22,0.88)" />
-          <text x="${bX + 8}" y="${bY + bH - 8}" fill="#fff" font-size="9" font-weight="700">B: ${s.sensorB.short}</text>
+          <rect x="${bX + 4}" y="${bY + bH - 17}" width="92" height="13" rx="3" fill="rgba(249,115,22,0.9)" />
+          <text x="${bX + 8}" y="${bY + bH - 7}" fill="#fff" font-size="8.5" font-weight="700">B: ${s.sensorB.short.slice(0, 12)}</text>
         `;
       }
 
@@ -1924,9 +2687,7 @@
       const tY1 = aY + aH / 3, tY2 = aY + (aH * 2) / 3;
 
       finderSvg.innerHTML = `
-        <defs>
-          <clipPath id="vfClip"><rect x="${fX}" y="${fY}" width="${fW}" height="${fH}" /></clipPath>
-        </defs>
+        <defs><clipPath id="vfClip"><rect x="${fX}" y="${fY}" width="${fW}" height="${fH}" /></clipPath></defs>
         <rect x="${fX}" y="${fY}" width="${fW}" height="${fH}" fill="#141920" />
         <g clip-path="url(#vfClip)">
           <rect x="${fX}" y="${horizonY}" width="${fW}" height="${Math.max(0, fY + fH - horizonY + 900)}" fill="#1a222d" />
@@ -1944,24 +2705,23 @@
             <line x1="${cx}" y1="${cy - 6}" x2="${cx}" y2="${cy + 6}" />
           </g>
         </g>
-
-        <rect x="${aX}" y="${aY}" width="${aW}" height="${aH}" fill="none" stroke="${s.compareOn ? '#3b82f6' : '#ef4444'}" stroke-width="1.8" />
+        <rect x="${aX}" y="${aY}" width="${aW}" height="${aH}" fill="none" stroke="#ef4444" stroke-width="2" />
         ${s.compareOn ? `
-          <rect x="${aX + 4}" y="${aY + 4}" width="84" height="14" rx="3" fill="rgba(59,130,246,0.9)" />
-          <text x="${aX + 8}" y="${aY + 14}" fill="#fff" font-size="9" font-weight="700">A: ${s.sensorA.short}</text>
+          <rect x="${aX + 4}" y="${aY + 4}" width="88" height="13" rx="3" fill="rgba(59,130,246,0.92)" />
+          <text x="${aX + 8}" y="${aY + 14}" fill="#fff" font-size="8.5" font-weight="700">A: ${s.sensorA.short.slice(0, 12)}</text>
         ` : ''}
         ${frameBSvg}
       `;
     }
 
     // 初期化
-    initSensors();
+    updatePickerCards();
     populateLocationSpots();
-    updateMainParamGrid();
-    renderFocalChips();
+    applyLensRange();
     setFocal(28.0);
     setIris(2.8);
-    loadLensDatabase();
+    loadExternalCameras();
+    loadExternalLenses();
   </script>
 </body>
 </html>
